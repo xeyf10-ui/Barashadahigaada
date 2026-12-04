@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kamera-sovellus harjoitus</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; padding: 12px; background: #0f1020; color: #f2f2f7; font-family: system-ui, sans-serif; max-width: 560px; margin-inline: auto; }
+  h1 { font-size: 20px; margin: 4px 0 10px; }
+  .vf { position: relative; height: 320px; border-radius: 16px; overflow: hidden; background: #1b1530; border: 2px solid #2a2a44; }
+  .scene { position: absolute; inset: 0; }
+  .world { position: absolute; inset: 0; transform-origin: 50% 85%; transition: transform .25s; }
+  .bg { position: absolute; inset: 0; background: linear-gradient(#2b1f4a, #5a2d5e 60%, #8a3a4a); }
+  .bk { position: absolute; border-radius: 50%; opacity: .95; }
+  .table { position: absolute; left: -10%; right: -10%; bottom: 0; height: 120px; background: linear-gradient(#a8652f, #6d3a18); }
+  .plate { position: absolute; left: 50%; bottom: 36px; width: 190px; height: 190px; margin-left: -95px; border-radius: 50%; background: #f1f1f1; box-shadow: 0 6px 0 #c9c9c9; }
+  .subject { position: absolute; left: 50%; bottom: 46px; width: 170px; height: 170px; margin-left: -85px; animation: sway 1.6s ease-in-out infinite; }
+  @keyframes sway { 0%,100% { transform: translateX(-5px); } 50% { transform: translateX(5px); } }
+  .pizza { position: absolute; inset: 0; border-radius: 50%; background: #d9964a; }
+  .cheese { position: absolute; inset: 12px; border-radius: 50%; background: #f7c948; }
+  .sauce { position: absolute; inset: 28px; border-radius: 50%; background: #f4b83a; }
+  .pep { position: absolute; width: 26px; height: 26px; border-radius: 50%; background: #d1342f; border: 2px solid #a82320; }
+  .basil { position: absolute; width: 18px; height: 11px; border-radius: 50%; background: #2fb25a; }
+  .tint, .noise { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; transition: opacity .35s; }
+  .flash.go { opacity: 1; transition: none; }
+  .hud-top, .hud-bot { position: absolute; left: 0; right: 0; display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; font-size: 13px; font-weight: 600; z-index: 3; text-shadow: 0 1px 3px #000; }
+  .hud-top { top: 0; background: linear-gradient(rgba(0,0,0,.55), transparent); }
+  .hud-bot { bottom: 0; background: linear-gradient(transparent, rgba(0,0,0,.65)); flex-direction: column; gap: 6px; align-items: stretch; padding-bottom: 10px; }
+  .row { display: flex; justify-content: space-between; align-items: center; }
+  .chip { padding: 2px 8px; border-radius: 6px; background: rgba(0,0,0,.45); }
+  .rec { color: #ff4b4b; }
+  .blink { animation: bl 1s steps(2) infinite; }
+  @keyframes bl { 50% { opacity: .2; } }
+  .focus { position: absolute; left: 50%; top: 46%; width: 90px; height: 90px; margin: -45px 0 0 -45px; border: 2px solid #3dff7a; border-radius: 6px; z-index: 3; box-shadow: 0 0 8px #3dff7a; pointer-events: none; }
+  .meter { position: relative; height: 10px; border-radius: 5px; background: linear-gradient(90deg, #ff4b4b, #ffd23d 35%, #3dff7a 50%, #ffd23d 65%, #ff4b4b); }
+  .mark { position: absolute; top: -4px; width: 4px; height: 18px; background: #fff; border-radius: 2px; transform: translateX(-2px); box-shadow: 0 0 4px #000; }
+  .lens { display: flex; gap: 6px; flex-wrap: wrap; margin: 12px 0 0; }
+  .lens button, .modes button, .pre button { border: 0; border-radius: 12px; padding: 10px 12px; font-size: 14px; font-weight: 600; color: #fff; background: #2b2b4a; cursor: pointer; }
+  .lens button.on { background: #7c5cff; }
+  .modes { display: flex; gap: 8px; margin-top: 10px; align-items: center; }
+  .modes button.on { background: #ff4b8a; }
+  .modes button.shutterbtn { margin-left: auto; width: 62px; height: 62px; border-radius: 50%; border: 5px solid #fff; background: #ff4b4b; padding: 0; flex: none; }
+  .modes button.shutterbtn.rec { border-radius: 16px; background: #ff4b4b; animation: bl 1s steps(2) infinite; }
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .card { border-radius: 14px; padding: 10px 12px; }
+  .card label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+  .card b { font-size: 16px; }
+  .card input[type=range] { width: 100%; margin: 4px 0 2px; }
+  .c1 { background: #ff8a3d33; border: 1px solid #ff8a3d; }
+  .c2 { background: #3d9bff33; border: 1px solid #3d9bff; }
+  .c3 { background: #3dff9a33; border: 1px solid #3dff9a; }
+  .c4 { background: #ff4b8a33; border: 1px solid #ff4b8a; }
+  .c5 { background: #7c5cff33; border: 1px solid #7c5cff; }
+  .c6 { background: #ffd23d33; border: 1px solid #ffd23d; }
+  .wide { grid-column: 1 / 3; }
+  select { width: 100%; padding: 8px; border-radius: 8px; border: 0; font-size: 14px; background: #1b1530; color: #fff; }
+  .pre { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
+  .pre button { background: #1d3b3a; border: 1px solid #2fd6b3; }
+  .panel { margin-top: 12px; padding: 12px; border-radius: 14px; background: #1b1b34; font-size: 14px; line-height: 1.5; }
+  .panel h2 { font-size: 15px; margin: 0 0 6px; }
+  .tip { padding: 6px 0; border-bottom: 1px solid #2c2c4c; }
+  .tip:last-child { border: 0; }
+  .shot { display: flex; align-items: center; gap: 8px; padding: 5px 0; font-size: 13px; }
+  .dot { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+  small { color: #9a9ac0; }
+  .snapbox { position: relative; overflow: hidden; border-radius: 8px; flex: none; }
+  .snapin { position: relative; overflow: hidden; transform-origin: 0 0; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .shotcard { background: #14142a; border-radius: 10px; padding: 6px; cursor: pointer; font-size: 12px; }
+  .shotcard .snapbox { width: 100%; }
+  .viewer { position: fixed; inset: 0; background: rgba(0,0,0,.9); display: none; align-items: center; justify-content: center; flex-direction: column; padding: 12px; z-index: 50; }
+  .viewer.open { display: flex; }
+  .clear { margin-top: 8px; border: 0; border-radius: 10px; padding: 8px 12px; background: #2b2b4a; color: #fff; font-size: 13px; cursor: pointer; }
+</style>
+</head>
+<body>
+<h1>Kamera-sovellus</h1>
+
+<div class="vf" id="vf">
+  <div class="scene" id="scene">
+    <div class="world" id="world">
+      <div class="bg" id="bg">
+        <div class="bk" style="left:6%;top:12%;width:46px;height:46px;background:#ff7a59"></div>
+        <div class="bk" style="left:24%;top:30%;width:34px;height:34px;background:#ffd166"></div>
+        <div class="bk" style="left:42%;top:8%;width:52px;height:52px;background:#06d6a0"></div>
+        <div class="bk" style="left:62%;top:26%;width:40px;height:40px;background:#4cc9f0"></div>
+        <div class="bk" style="left:80%;top:10%;width:48px;height:48px;background:#f72585"></div>
+        <div class="bk" style="left:88%;top:36%;width:30px;height:30px;background:#ffd166"></div>
+        <div class="bk" style="left:12%;top:46%;width:38px;height:38px;background:#4cc9f0"></div>
+      </div>
+      <div class="table"></div>
+      <div class="plate"></div>
+      <div class="subject" id="subject">
+        <div class="pizza"></div><div class="cheese"></div><div class="sauce"></div>
+        <div class="pep" style="left:38px;top:40px"></div>
+        <div class="pep" style="left:100px;top:34px"></div>
+        <div class="pep" style="left:70px;top:76px"></div>
+        <div class="pep" style="left:34px;top:100px"></div>
+        <div class="pep" style="left:104px;top:98px"></div>
+        <div class="basil" style="left:72px;top:50px;transform:rotate(30deg)"></div>
+        <div class="basil" style="left:52px;top:80px;transform:rotate(-40deg)"></div>
+        <div class="basil" style="left:96px;top:72px;transform:rotate(70deg)"></div>
+        <div class="basil" style="left:80px;top:112px;transform:rotate(10deg)"></div>
+      </div>
+    </div>
+  </div>
+  <div class="tint" id="tint"></div>
+  <canvas class="noise" id="noise"></canvas>
+  <div class="focus"></div>
+  <div class="flash" id="flash"></div>
+  <div class="hud-top">
+    <span class="chip" id="hMode">FOTO</span>
+    <span class="chip" id="hLens">35 mm</span>
+    <span class="chip" id="hRec">AF-S</span>
+  </div>
+  <div class="hud-bot">
+    <div class="row">
+      <span id="hSh">1/60</span>
+      <span id="hAp">F1.8</span>
+      <span id="hIso">ISO 1600</span>
+      <span id="hWb">3200K</span>
+    </div>
+    <div class="meter"><div class="mark" id="mark"></div></div>
+  </div>
+</div>
+
+<div class="lens" id="lensBtns">
+  <button data-l="kit">Kit 28–60 f/4–5.6</button>
+  <button data-l="t2875">Tamron 28–75 f/2.8</button>
+  <button data-l="p35" class="on">35 mm f/1.8</button>
+  <button data-l="p85">85 mm f/1.4</button>
+</div>
+
+<div class="modes">
+  <button id="mPhoto" class="on">Valokuva</button>
+  <button id="mVideo">Video</button>
+  <button id="shutter" class="shutterbtn" aria-label="Laukaisin"></button>
+</div>
+
+<div class="cards">
+  <div class="card c5 wide">
+    <label><span>Zoom (kit / Tamron)</span><b id="fV">35 mm</b></label>
+    <input type="range" id="focal" min="28" max="75" step="1" value="35">
+  </div>
+  <div class="card c1">
+    <label><span>Aukko</span><b id="apV">f/1.8</b></label>
+    <input type="range" id="ap" min="0" max="7" step="1" value="1">
+  </div>
+  <div class="card c2">
+    <label><span>Suljinaika</span><b id="shV">1/60</b></label>
+    <input type="range" id="sh" min="0" max="6" step="1" value="1">
+  </div>
+  <div class="card c3">
+    <label><span>ISO</span><b id="isoV">1600</b></label>
+    <input type="range" id="iso" min="0" max="6" step="1" value="4">
+  </div>
+  <div class="card c4">
+    <label><span>Valkotasapaino</span><b id="wbV">3200 K</b></label>
+    <input type="range" id="wb" min="2500" max="7500" step="100" value="3200">
+  </div>
+  <div class="card c6 wide">
+    <label><span>Valaistus</span></label>
+    <select id="light">
+      <option value="0" selected>Hämärä ravintola (lamppuvalo)</option>
+      <option value="1">Ikkunavalo (valoisa sisätila)</option>
+      <option value="2">Kirkas päivä (ulkona)</option>
+    </select>
+  </div>
+</div>
+
+<div class="pre">
+  <button onclick="preset('pizza')">Pizza hämärässä</button>
+  <button onclick="preset('family')">Perhekuva</button>
+  <button onclick="preset('portrait')">Muotokuva 85 mm</button>
+  <button onclick="preset('ad')">Mainosvideo</button>
+</div>
+
+<div class="panel">
+  <h2>Vinkit</h2>
+  <div id="tips"></div>
+</div>
+
+<div class="panel">
+  <h2>Otetut kuvat</h2>
+  <div id="shots"><small>Paina punaista laukaisinta, niin kuva tallentuu tähän.</small></div>
+  <button class="clear" onclick="clearShots()">Tyhjennä kuvat</button>
+</div>
+
+<div class="viewer" id="viewer" onclick="closeViewer()">
+  <div id="viewerBody" style="width:100%;max-width:520px"></div>
+  <small style="margin-top:10px">Napauta sulkeaksesi</small>
+</div>
+
+<p><small>Yksinkertaistettu malli: näyttää asetusten vaikutuksen suunnan, ei ole tarkka simulaatio.</small></p>
+
+<script>
+const apList = [1.4, 1.8, 2.8, 4, 5.6, 8, 11, 16];
+const shList = [30, 60, 125, 250, 500, 1000, 2000];
+const isoList = [100, 200, 400, 800, 1600, 3200, 6400];
+const trueK = [3200, 6000, 5500];
+const lightLevel = [0.25, 8, 64];
+const lenses = {
+  kit: { zoom: true, min: 28, max: 60, ap: f => 4 + (f - 28) / 32 * 1.6, name: 'Kit' },
+  t2875: { zoom: true, min: 28, max: 75, ap: () => 2.8, name: 'Tamron 28–75' },
+  p35: { zoom: false, focal: 35, ap: () => 1.8, name: '35 mm' },
+  p85: { zoom: false, focal: 85, ap: () => 1.4, name: '85 mm' }
+};
+const $ = id => document.getElementById(id);
+let mode = 'photo';
+let lensKey = 'p35';
+let recording = false;
+let recSec = 0, recTimer = null;
+let state = {};
+let shots = [];
+
+function curFocal() {
+  return lenses[lensKey].zoom ? +$('focal').value : lenses[lensKey].focal;
+}
+
+function setLens(k) {
+  lensKey = k;
+  document.querySelectorAll('#lensBtns button').forEach(b => b.classList.toggle('on', b.dataset.l === k));
+  update();
+}
+
+function setMode(m) {
+  mode = m;
+  if (m !== 'video' && recording) toggleRec();
+  $('mPhoto').classList.toggle('on', m === 'photo');
+  $('mVideo').classList.toggle('on', m === 'video');
+  $('hMode').textContent = m === 'video' ? 'VIDEO' : 'FOTO';
+  $('shutter').classList.toggle('rec', false);
+  update();
+}
+
+function toggleRec() {
+  recording = !recording;
+  $('shutter').classList.toggle('rec', recording);
+  if (recording) {
+    recSec = 0;
+    recTimer = setInterval(() => { recSec++; updateRec(); }, 1000);
+  } else {
+    clearInterval(recTimer);
+  }
+  updateRec();
+}
+
+function updateRec() {
+  const r = $('hRec');
+  if (mode === 'video' && recording) {
+    const m = String(Math.floor(recSec / 60)).padStart(2, '0');
+    const s = String(recSec % 60).padStart(2, '0');
+    r.innerHTML = '<span class="rec blink">●</span> ' + m + ':' + s;
+  } else {
+    r.textContent = mode === 'video' ? 'STBY' : 'AF-S';
+  }
+}
+
+function drawNoise(amount) {
+  const c = $('noise');
+  const w = c.clientWidth || 500, h = c.clientHeight || 320;
+  if (c.width !== w) c.width = w;
+  if (c.height !== h) c.height = h;
+  const ctx = c.getContext('2d');
+  ctx.clearRect(0, 0, w, h);
+  const n = Math.floor(amount * 5000);
+  for (let i = 0; i < n; i++) {
+    const v = Math.random() < 0.5 ? 0 : 255;
+    ctx.fillStyle = 'rgba(' + v + ',' + v + ',' + v + ',0.35)';
+    ctx.fillRect(Math.random() * w, Math.random() * h, 2, 2);
+  }
+}
+
+function update() {
+  const L = lenses[lensKey];
+  $('focal').disabled = !L.zoom;
+  if (L.zoom) {
+    $('focal').min = L.min;
+    $('focal').max = L.max;
+    if (+$('focal').value > L.max) $('focal').value = L.max;
+    if (+$('focal').value < L.min) $('focal').value = L.min;
+  } else {
+    $('focal').min = 28;
+    $('focal').max = 85;
+    $('focal').value = L.focal;
+  }
+  const focal = curFocal();
+  const maxAp = L.ap(focal);
+  let minIdx = apList.findIndex(a => a >= maxAp - 0.01);
+  if (minIdx < 0) minIdx = 0;
+  const apSlider = $('ap');
+  apSlider.min = minIdx;
+  if (+apSlider.value < minIdx) apSlider.value = minIdx;
+
+
+  const ap = apList[+apSlider.value];
+  const sh = mode === 'video' ? 50 : shList[+$('sh').value];
+  $('sh').disabled = mode === 'video';
+  const iso = isoList[+$('iso').value];
+  const wb = +$('wb').value;
+  const light = +$('light').value;
+
+  $('fV').textContent = focal + ' mm';
+  $('apV').textContent = 'f/' + ap;
+  $('shV').textContent = '1/' + sh;
+  $('isoV').textContent = iso;
+  $('wbV').textContent = wb + ' K';
+
+  $('hLens').textContent = focal + ' mm' + (L.zoom ? ' zoom' : ' kiinteä');
+  $('hSh').textContent = '1/' + sh;
+  $('hAp').textContent = 'F' + ap;
+  $('hIso').textContent = 'ISO ' + iso;
+  $('hWb').textContent = wb + 'K';
+  updateRec();
+
+  const b = 0.625 * lightLevel[light] * iso / (ap * ap * sh);
+  const shown = Math.max(0.2, Math.min(2.2, Math.pow(b, 0.55)));
+  $('scene').style.filter = 'brightness(' + shown.toFixed(2) + ')';
+
+  const ev = Math.max(-3, Math.min(3, Math.log2(b)));
+  $('mark').style.left = ((ev + 3) / 6 * 100) + '%';
+
+  const d = (wb - trueK[light]) / 3000;
+  const a = Math.min(0.5, Math.abs(d) * 0.6);
+  $('tint').style.background = d > 0 ? 'rgba(255,150,40,' + a.toFixed(2) + ')' : 'rgba(60,120,255,' + a.toFixed(2) + ')';
+  const colorOk = Math.abs(d) < 0.15;
+
+  const s = 1 + (focal - 28) * 0.022;
+  $('world').style.transform = 'scale(' + s.toFixed(2) + ')';
+
+  const blurPx = (focal / 35) * 12 / ap;
+  $('bg').style.filter = 'blur(' + blurPx.toFixed(1) + 'px)';
+
+  const mo = mode === 'photo' && sh < 125 ? (125 - sh) / 20 : 0;
+  $('subject').style.filter = 'blur(' + mo.toFixed(1) + 'px)';
+
+  const grainAmt = Math.min(1, Math.max(0, (Math.log2(iso / 100) - 2) / 4));
+  drawNoise(grainAmt);
+
+  const expoOk = b >= 0.5 && b <= 2;
+  const tips = [];
+  tips.push(expoOk ? 'Valotus on hyvä.' : b < 0.5 ? 'Kuva on tumma: avaa aukkoa, nosta ISOa tai lisää valoa.' : 'Kuva on liian vaalea: pienennä aukkoa, laske ISOa tai käytä nopeampaa suljinaikaa.');
+  if (mo > 0) tips.push('Suljinaika on hidas ja pizza sumenee. Käytä vähintään 1/125.');
+  if (iso >= 3200) tips.push('Korkea ISO tuo kohinaa. A7C II kestää sitä hyvin, mutta valoa kannattaa lisätä.');
+  if (!colorOk) tips.push(d > 0 ? 'Värit ovat liian lämpimiä: laske Kelvin-arvoa.' : 'Värit ovat liian kylmiä: nosta Kelvin-arvoa.');
+  if (blurPx > 4) tips.push('Tausta sumenee paljon. Hyvä pizzan lähikuvaan.');
+  if (lensKey === 'kit' && ap > 4.5) tips.push('Kit-objektiivin aukko on pieni, joten hämärässä ISO nousee korkeaksi.');
+  if (lensKey === 't2875') tips.push('Tamron 28–75 pitää aukon f/2.8:ssa koko zoom-alueella, joten hämärässä ISO pysyy matalampana kuin kit-objektiivilla.');
+  if (mode === 'video') tips.push('Videossa suljinaika on 1/50 ja kuvataajuus 25 kuvaa sekunnissa.');
+  $('tips').innerHTML = tips.map(t => '<div class="tip">' + t + '</div>').join('');
+
+  state = { expoOk, mo, colorOk, blurPx, focal, ap, sh, iso, wb, b };
+}
+
+function shutterPress() {
+  if (mode === 'video') { toggleRec(); return; }
+  const f = $('flash');
+  f.classList.add('go');
+  setTimeout(() => f.classList.remove('go'), 60);
+  const s = state;
+  const issues = [];
+  if (!s.expoOk) issues.push(s.b < 0.5 ? 'tumma' : 'vaalea');
+  if (s.mo > 0) issues.push('liikesumua');
+  if (!s.colorOk) issues.push('värit pielessä');
+  const vf = $('vf');
+  const w = vf.clientWidth, h = vf.clientHeight;
+  const sc = $('scene').cloneNode(true);
+  const sub = sc.querySelector('.subject');
+  if (sub) sub.style.animation = 'none';
+  sc.removeAttribute('id');
+  sc.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
+  const tn = document.createElement('div');
+  tn.className = 'tint';
+  tn.style.background = $('tint').style.background;
+  const nz = document.createElement('img');
+  nz.className = 'noise';
+  try { nz.src = $('noise').toDataURL(); } catch (e) {}
+  const inner = sc.outerHTML + tn.outerHTML + nz.outerHTML;
+  shots.unshift({
+    text: s.focal + ' mm, f/' + s.ap + ', 1/' + s.sh + ', ISO ' + s.iso + ', ' + s.wb + ' K',
+    ok: issues.length === 0,
+    note: issues.length ? issues.join(', ') : 'onnistunut kuva',
+    snap: { w: w, h: h, inner: inner }
+  });
+  shots = shots.slice(0, 8);
+  renderShots();
+}
+
+function snapHtml(snap, tw) {
+  const k = tw / snap.w;
+  return '<div class="snapbox" style="width:' + tw + 'px;height:' + (snap.h * k).toFixed(0) + 'px">' +
+    '<div class="snapin" style="width:' + snap.w + 'px;height:' + snap.h + 'px;transform:scale(' + k.toFixed(4) + ')">' + snap.inner + '</div></div>';
+}
+
+function renderShots() {
+  const box = $('shots');
+  if (!shots.length) { box.innerHTML = '<small>Paina punaista laukaisinta, niin kuva tallentuu tähän.</small>'; return; }
+  const tw = Math.floor(($('shots').clientWidth - 10) / 2 - 12);
+  box.innerHTML = '<div class="grid">' + shots.map((x, i) =>
+    '<div class="shotcard" onclick="openViewer(' + i + ')">' + snapHtml(x.snap, tw) +
+    '<div style="margin-top:6px"><span class="dot" style="display:inline-block;background:' + (x.ok ? '#3dff7a' : '#ff4b4b') + '"></span> ' + x.note + '<br><small>' + x.text + '</small></div></div>'
+  ).join('') + '</div>';
+}
+
+function openViewer(i) {
+  const x = shots[i];
+  if (!x) return;
+  const tw = Math.min(520, window.innerWidth - 24);
+  $('viewerBody').innerHTML = snapHtml(x.snap, tw) + '<div style="margin-top:8px;font-size:14px">' + x.note + '<br><small>' + x.text + '</small></div>';
+  $('viewer').classList.add('open');
+}
+
+function closeViewer() { $('viewer').classList.remove('open'); }
+
+function clearShots() { shots = []; renderShots(); }
+
+function preset(name) {
+  const p = {
+    pizza:    { lens: 'p35', ap: 1, sh: 1, iso: 4, wb: 3200, light: 0, mode: 'photo' },
+    family:   { lens: 'kit', focal: 40, ap: 4, sh: 2, iso: 3, wb: 5500, light: 1, mode: 'photo' },
+    portrait: { lens: 'p85', ap: 0, sh: 3, iso: 0, wb: 5500, light: 1, mode: 'photo' },
+    ad:       { lens: 'p35', ap: 2, sh: 1, iso: 5, wb: 3200, light: 0, mode: 'video' }
+  }[name];
+  if (p.focal) $('focal').value = p.focal;
+  lensKey = p.lens;
+  document.querySelectorAll('#lensBtns button').forEach(b => b.classList.toggle('on', b.dataset.l === p.lens));
+  $('ap').value = p.ap;
+  $('sh').value = p.sh;
+  $('iso').value = p.iso;
+  $('wb').value = p.wb;
+  $('light').value = p.light;
+  setMode(p.mode);
+}
+
+document.querySelectorAll('#lensBtns button').forEach(b => b.addEventListener('click', () => setLens(b.dataset.l)));
+$('mPhoto').addEventListener('click', () => setMode('photo'));
+$('mVideo').addEventListener('click', () => setMode('video'));
+$('shutter').addEventListener('click', shutterPress);
+['focal', 'ap', 'sh', 'iso', 'wb', 'light'].forEach(id => $(id).addEventListener('input', update));
+window.addEventListener('resize', update);
+update();
+</script>
+</body>
+</html>
