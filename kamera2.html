@@ -73,6 +73,29 @@
   .viewer { position: fixed; inset: 0; background: rgba(0,0,0,.9); display: none; align-items: center; justify-content: center; flex-direction: column; padding: 12px; z-index: 50; }
   .viewer.open { display: flex; }
   .clear { margin-top: 8px; border: 0; border-radius: 10px; padding: 8px 12px; background: #2b2b4a; color: #fff; font-size: 13px; cursor: pointer; }
+
+  .sel { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0 0; align-items: center; }
+  .sel > span { font-size: 12px; color: #9a9ac0; width: 100%; }
+  .sel button { border: 0; border-radius: 12px; padding: 8px 10px; font-size: 13px; font-weight: 600; color: #fff; background: #2b2b4a; cursor: pointer; }
+  .sel button.on { background: #2fd6b3; color: #0f1020; }
+  .pst { position: absolute; inset: 0; transform-origin: 50% 100%; }
+  .flr { position: absolute; left: -10%; right: -10%; bottom: 0; }
+  .sw { animation: sway 1.6s ease-in-out infinite; }
+  .pp { position: absolute; width: 60px; height: 200px; transform-origin: 50% 100%; }
+  .ph { position: absolute; left: 12px; top: 0; width: 36px; height: 40px; border-radius: 50%; }
+  .phair { position: absolute; left: 10px; top: -3px; width: 40px; height: 22px; border-radius: 50% 50% 30% 30%; }
+  .pt { position: absolute; left: 3px; top: 42px; width: 54px; height: 80px; border-radius: 14px 14px 8px 8px; }
+  .pa { position: absolute; top: 46px; width: 12px; height: 70px; border-radius: 6px; }
+  .pa.l { left: -9px; } .pa.r { left: 57px; }
+  .pl { position: absolute; top: 118px; width: 22px; border-radius: 6px 6px 10px 10px; }
+  .pl.l { left: 7px; } .pl.r { left: 31px; }
+  .ex { width: 100%; text-align: left; border: 1px solid #2c2c4c; border-radius: 12px; padding: 8px 10px; background: #14142a; color: #fff; font-size: 14px; font-weight: 600; margin-top: 6px; cursor: pointer; }
+  .ex.on { border-color: #2fd6b3; background: #1d3b3a; }
+  .ex small { display: block; font-weight: 400; }
+  .goal { display: flex; gap: 8px; padding: 4px 0; font-size: 13px; }
+  .gm { width: 18px; flex: none; font-weight: 700; }
+  .g-ok { color: #3dff7a; } .g-no { color: #ff6b6b; }
+  .exhead { font-size: 15px; font-weight: 700; margin: 10px 0 2px; }
 </style>
 </head>
 <body>
@@ -90,20 +113,7 @@
         <div class="bk" style="left:88%;top:36%;width:30px;height:30px;background:#ffd166"></div>
         <div class="bk" style="left:12%;top:46%;width:38px;height:38px;background:#4cc9f0"></div>
       </div>
-      <div class="table"></div>
-      <div class="plate"></div>
-      <div class="subject" id="subject">
-        <div class="pizza"></div><div class="cheese"></div><div class="sauce"></div>
-        <div class="pep" style="left:38px;top:40px"></div>
-        <div class="pep" style="left:100px;top:34px"></div>
-        <div class="pep" style="left:70px;top:76px"></div>
-        <div class="pep" style="left:34px;top:100px"></div>
-        <div class="pep" style="left:104px;top:98px"></div>
-        <div class="basil" style="left:72px;top:50px;transform:rotate(30deg)"></div>
-        <div class="basil" style="left:52px;top:80px;transform:rotate(-40deg)"></div>
-        <div class="basil" style="left:96px;top:72px;transform:rotate(70deg)"></div>
-        <div class="basil" style="left:80px;top:112px;transform:rotate(10deg)"></div>
-      </div>
+      <div id="stage"></div>
     </div>
   </div>
   <div class="tint" id="tint"></div>
@@ -132,6 +142,9 @@
   <button data-l="p35" class="on">35 mm f/1.8</button>
   <button data-l="p85">85 mm f/1.4</button>
 </div>
+
+<div class="sel" id="subBtns"></div>
+<div class="sel" id="angBtns"></div>
 
 <div class="modes">
   <button id="mPhoto" class="on">Valokuva</button>
@@ -178,6 +191,12 @@
 </div>
 
 <div class="panel">
+  <h2>Harjoitukset</h2>
+  <div id="exList"></div>
+  <div id="exInfo"></div>
+</div>
+
+<div class="panel">
   <h2>Vinkit</h2>
   <div id="tips"></div>
 </div>
@@ -214,6 +233,163 @@ let recording = false;
 let recSec = 0, recTimer = null;
 let state = {};
 let shots = [];
+
+let subKey = 'pizza';
+let angKey = 'a45';
+let exId = null;
+
+const ANG = {
+  top: { label: 'Ylhäältä (90°)', short: '90°', rot: -38 },
+  a45: { label: '45° ylhäältä', short: '45°', rot: -22 },
+  eye: { label: 'Silmien korkeus', short: '0°', rot: 0 },
+  low: { label: 'Alhaalta', short: 'ALHAALTA', rot: 20 }
+};
+const FLOOR = { top: 210, a45: 150, eye: 100, low: 55 };
+
+const SUBS = {
+  pizza: { name: 'Pizza', bg: 'linear-gradient(#2b1f4a, #5a2d5e 60%, #8a3a4a)', tips: {
+    top: 'Ylhäältä pizza näkyy pyöreänä. Käytä f/5.6–f/8, niin koko pizza on terävä.',
+    a45: '45° on turvallinen ravintolakulma: näet juuston, pohjan ja lautasen.',
+    eye: 'Silmien korkeudelta näet kerrokset ja reunat. Käytä f/2.8 ja lähestyvä tarkennus etureunaan.',
+    low: 'Alhaalta pizzaa ei yleensä kuvata, koska pöytä peittää sen.' } },
+  portrait: { name: 'Muotokuva', bg: 'linear-gradient(#5b7a52, #9bb77a 55%, #d9c9a0)', floor: '#7d9b5e', tips: {
+    top: 'Ylhäältä kasvot näyttävät pienemmiltä ja otsa isommalta. Käytä harvoin.',
+    a45: 'Hieman ylhäältä muotokuva korostaa silmiä ja hoikistaa kasvoja.',
+    eye: 'Silmien korkeus on luonnollisin muotokuvakulma. Käytä 75–85 mm ja f/1.8–f/2.8.',
+    low: 'Alhaalta kasvot näyttävät voimakkailta, mutta leuan alta tulee epäedullinen kulma.' } },
+  group: { name: 'Ryhmäkuva', bg: 'linear-gradient(#8ec5ff, #cfe8ff 55%, #a7d99a)', floor: '#5ca24f', tips: {
+    top: 'Ylhäältä ryhmäkuva näyttää etäiseltä ja ihmiset lyhyiltä.',
+    a45: 'Hieman ylhäältä (esim. tuolilta) kaikki mahtuvat ja kasvot näkyvät hyvin.',
+    eye: 'Silmien korkeudelta ryhmä näyttää tasaiselta. Käytä f/4–f/8, jotta kaikki ovat teräviä.',
+    low: 'Alhaalta ryhmästä tulee mahtipontinen, mutta takarivin ihmiset peittyvät.' } },
+  sofa: { name: 'Sohvakuva', bg: 'linear-gradient(#e8d9bd, #d0bd98)', floor: '#8b6b4a', tips: {
+    top: 'Ylhäältä sohvakuva näyttää lattialta ja ihminen jää pieneksi.',
+    a45: 'Hieman ylhäältä kasvot ja asento näkyvät, ja sohva rajaa kuvaa.',
+    eye: 'Istuvan ihmisen silmien korkeudelta kuva on luonnollinen ja tunnelmallinen.',
+    low: 'Alhaalta sohvan reuna ja jalat korostuvat. Kokeile vain tehokeinona.' } },
+  stand: { name: 'Seisova koko vartalo', bg: 'linear-gradient(#cfd3da, #aab0bb)', floor: '#8a8f99', tips: {
+    top: 'Ylhäältä koko vartalo lyhenee ja jalat jäävät pieniksi.',
+    a45: 'Hieman ylhäältä vartalo näyttää luonnolliselta, mutta jalat lyhenevät.',
+    eye: 'Vyötärön korkeudelta koko vartalo pysyy suhteissaan. Käytä 50–75 mm.',
+    low: 'Alhaalta ihminen näyttää pitkältä ja voimakkaalta (sankarikuva). Käytä laajaa polttoväliä.' } }
+};
+
+const EXS = [
+  { id: 'pizza45', title: 'Pizza ravintolassa', desc: 'Kuvaa pizza hämärässä ravintolassa 45° kulmasta.', sub: 'pizza', ang: 'a45', focal: [35, 50], apMax: 4, light: 0, rec: 'Esim. 35 mm, f/2.8, 1/125, ISO 3200.' },
+  { id: 'pizzatop', title: 'Pizza ylhäältä (flat lay)', desc: 'Ota pizzasta suoraan ylhäältä kuva ikkunavalossa. Kaikki pitää olla terävää.', sub: 'pizza', ang: 'top', focal: [28, 50], apMin: 4, apMax: 8, light: 1, rec: 'Esim. 35 mm, f/5.6, 1/125, ISO 400.' },
+  { id: 'pizzaeye', title: 'Pizza silmien korkeudelta', desc: 'Pizza sivusta: näytä juuston kerrokset ja reuna.', sub: 'pizza', ang: 'eye', focal: [50, 85], apMax: 2.8, light: 0, rec: 'Esim. 50–75 mm, f/2.8, 1/125, ISO 3200.' },
+  { id: 'portrait', title: 'Muotokuva', desc: 'Kuvaa kasvot silmien korkeudelta. Tausta pehmeäksi.', sub: 'portrait', ang: 'eye', focal: [70, 100], apMax: 2.8, light: 1, shake: true, rec: 'Esim. 75–85 mm, f/1.8–f/2.8, 1/250, ISO 100.' },
+  { id: 'group', title: 'Ryhmäkuva', desc: 'Ota viiden hengen ryhmäkuva ulkona. Kaikkien pitää olla terävinä.', sub: 'group', ang: 'eye', focal: [28, 40], apMin: 4, apMax: 8, light: 2, shake: true, rec: 'Esim. 28–35 mm, f/5.6, 1/250, ISO 100.' },
+  { id: 'grouphigh', title: 'Ryhmäkuva hieman ylhäältä', desc: 'Kuvaa ryhmä tuolilta tai portailta 45° kulmasta, jotta kaikki mahtuvat.', sub: 'group', ang: 'a45', focal: [28, 40], apMin: 4, apMax: 8, light: 2, rec: 'Esim. 28 mm, f/5.6, 1/250, ISO 100.' },
+  { id: 'sofa', title: 'Ihminen sohvalla', desc: 'Kuvaa sohvalla istuva ihminen sisällä ikkunavalossa.', sub: 'sofa', ang: 'eye', focal: [35, 50], apMin: 2, apMax: 4, light: 1, shake: true, rec: 'Esim. 35–50 mm, f/2.8, 1/125, ISO 400.' },
+  { id: 'stand', title: 'Seisova koko vartalo', desc: 'Kuvaa seisova ihminen koko vartalolla vyötärön korkeudelta.', sub: 'stand', ang: 'eye', focal: [50, 75], apMax: 4, light: 1, shake: true, rec: 'Esim. 50–75 mm, f/2.8–f/4, 1/250, ISO 200.' },
+  { id: 'standlow', title: 'Seisova alhaalta (sankarikuva)', desc: 'Kuvaa seisova ihminen alhaalta niin, että hän näyttää pitkältä.', sub: 'stand', ang: 'low', focal: [28, 40], apMin: 2.8, apMax: 5.6, light: 2, rec: 'Esim. 28–35 mm, f/4, 1/250, ISO 100.' }
+];
+
+function curEx() { return EXS.find(e => e.id === exId) || null; }
+
+function person(o) {
+  const sk = o.skin || '#f1c9a5', hr = o.hair || '#3b2a20', sh = o.shirt || '#ffcc28', pn = o.pants || '#243b6b';
+  const legH = o.sit ? 46 : 82;
+  return '<div class="pp" style="left:' + o.x + '%;bottom:' + (o.b || 0) + 'px;transform:translateX(-50%) scale(' + (o.s || 1) + ')">' +
+    '<div class="pa l" style="background:' + sh + '"></div><div class="pa r" style="background:' + sh + '"></div>' +
+    '<div class="pl l" style="background:' + pn + ';height:' + legH + 'px"></div><div class="pl r" style="background:' + pn + ';height:' + legH + 'px"></div>' +
+    '<div class="pt" style="background:' + sh + '"></div>' +
+    '<div class="ph" style="background:' + sk + '"></div><div class="phair" style="background:' + hr + '"></div></div>';
+}
+
+function buildPizza(a) {
+  const c = { top: { th: 0, k: 1, pb: 65 }, a45: { th: 190, k: 0.72, pb: 70 }, eye: { th: 120, k: 0.3, pb: 92 }, low: { th: 130, k: 0.16, pb: 122 } }[a];
+  const pizza = '<div class="pizza"></div><div class="cheese"></div><div class="sauce"></div>' +
+    '<div class="pep" style="left:38px;top:40px"></div><div class="pep" style="left:100px;top:34px"></div><div class="pep" style="left:70px;top:76px"></div>' +
+    '<div class="pep" style="left:34px;top:100px"></div><div class="pep" style="left:104px;top:98px"></div>' +
+    '<div class="basil" style="left:72px;top:50px;transform:rotate(30deg)"></div><div class="basil" style="left:52px;top:80px;transform:rotate(-40deg)"></div>' +
+    '<div class="basil" style="left:96px;top:72px;transform:rotate(70deg)"></div><div class="basil" style="left:80px;top:112px;transform:rotate(10deg)"></div>';
+  return (c.th ? '<div class="table" style="height:' + c.th + 'px"></div>' : '') +
+    '<div style="position:absolute;left:50%;bottom:' + c.pb + 'px;width:190px;height:190px;margin-left:-95px;transform-origin:50% 100%;transform:scaleY(' + c.k + ')">' +
+    '<div class="plate" style="left:0;bottom:0;margin:0"></div>' +
+    '<div class="subject sw" id="subject" style="left:10px;bottom:10px;margin:0">' + pizza + '</div></div>';
+}
+
+function buildPeople(sub, a) {
+  let inner = '';
+  if (sub === 'portrait') {
+    inner = person({ x: 50, s: 2.3, b: -230, shirt: '#7c5cff', hair: '#2b1d15' });
+  } else if (sub === 'group') {
+    inner = person({ x: 16, s: 0.82, b: 26, shirt: '#e63946', hair: '#2b1d15' }) +
+      person({ x: 33, s: 0.9, b: 22, shirt: '#2a9d8f', hair: '#c9a227', skin: '#e8b995' }) +
+      person({ x: 50, s: 0.95, b: 30, shirt: '#ffcc28', hair: '#111' }) +
+      person({ x: 67, s: 0.78, b: 24, shirt: '#4361ee', hair: '#7a3b1b', skin: '#d9a679' }) +
+      person({ x: 84, s: 0.86, b: 28, shirt: '#f72585', hair: '#3b2a20' });
+  } else if (sub === 'sofa') {
+    inner = '<div style="position:absolute;left:50%;bottom:70px;width:300px;height:110px;margin-left:-150px;background:#5b6b8c;border-radius:18px 18px 6px 6px"></div>' +
+      '<div style="position:absolute;left:50%;bottom:24px;width:300px;height:58px;margin-left:-150px;background:#6d7fa3;border-radius:10px"></div>' +
+      '<div style="position:absolute;left:50%;bottom:24px;width:38px;height:96px;margin-left:-170px;background:#4e5d7d;border-radius:12px"></div>' +
+      '<div style="position:absolute;left:50%;bottom:24px;width:38px;height:96px;margin-left:132px;background:#4e5d7d;border-radius:12px"></div>' +
+      person({ x: 50, s: 1, b: -12, sit: true, shirt: '#ff8fab', hair: '#3b2a20' });
+  } else {
+    inner = '<div style="position:absolute;left:78%;bottom:30px;width:36px;height:34px;background:#8a5a2b;border-radius:4px 4px 8px 8px"></div>' +
+      '<div style="position:absolute;left:78%;bottom:58px;width:60px;height:70px;margin-left:-12px;background:#3a8f4a;border-radius:50%"></div>' +
+      person({ x: 46, s: 1.18, b: 30, shirt: '#2a9d8f', pants: '#2b2d42', hair: '#2b1d15' });
+  }
+  const fl = SUBS[sub].floor;
+  return '<div class="pst" style="transform:perspective(700px) rotateX(' + ANG[a].rot + 'deg)">' +
+    '<div class="flr" style="height:' + FLOOR[a] + 'px;background:' + fl + '"></div>' +
+    '<div class="sw" id="subject" style="position:absolute;inset:0">' + inner + '</div></div>';
+}
+
+function renderStage() {
+  const bg = (subKey === 'pizza' && angKey === 'top') ? 'linear-gradient(#a8652f, #6d3a18)' : SUBS[subKey].bg;
+  $('bg').style.background = bg;
+  $('stage').innerHTML = subKey === 'pizza' ? buildPizza(angKey) : buildPeople(subKey, angKey);
+}
+
+function renderSel() {
+  $('subBtns').innerHTML = '<span>Kohde</span>' + Object.keys(SUBS).map(k =>
+    '<button data-s="' + k + '" class="' + (k === subKey ? 'on' : '') + '">' + SUBS[k].name + '</button>').join('');
+  $('angBtns').innerHTML = '<span>Kuvakulma</span>' + Object.keys(ANG).map(k =>
+    '<button data-a="' + k + '" class="' + (k === angKey ? 'on' : '') + '">' + ANG[k].label + '</button>').join('');
+}
+
+function renderExList() {
+  $('exList').innerHTML = '<button class="ex' + (exId ? '' : ' on') + '" data-e="">Vapaa kuvaus<small>Ei tehtävää, kokeile kohteita ja kulmia itse.</small></button>' +
+    EXS.map(e => '<button class="ex' + (e.id === exId ? ' on' : '') + '" data-e="' + e.id + '">' + e.title +
+      '<small>' + SUBS[e.sub].name + ' · ' + ANG[e.ang].label + '</small></button>').join('');
+}
+
+function selectEx(id) {
+  exId = id || null;
+  const ex = curEx();
+  if (ex) {
+    subKey = ex.sub; angKey = ex.ang;
+    $('light').value = ex.light;
+  }
+  renderSel(); renderExList(); renderStage(); update();
+}
+
+function goalList(ex) {
+  const s = state, g = [];
+  g.push({ text: 'Kulma: ' + ANG[ex.ang].label, ok: angKey === ex.ang, fail: 'väärä kuvakulma' });
+  g.push({ text: 'Kohde: ' + SUBS[ex.sub].name, ok: subKey === ex.sub, fail: 'väärä kohde' });
+  g.push({ text: 'Polttoväli ' + ex.focal[0] + '–' + ex.focal[1] + ' mm', ok: s.focal >= ex.focal[0] && s.focal <= ex.focal[1], fail: 'polttoväli ei sovi' });
+  const lo = ex.apMin || 0, hi = ex.apMax || 99;
+  const apText = ex.apMin ? 'Aukko f/' + ex.apMin + '–f/' + ex.apMax : 'Aukko f/' + ex.apMax + ' tai suurempi aukko';
+  g.push({ text: apText, ok: s.ap >= lo - 0.01 && s.ap <= hi + 0.01, fail: s.ap < lo ? 'aukko liian suuri' : 'aukko liian pieni' });
+  g.push({ text: 'Valotus kohdallaan', ok: s.expoOk, fail: s.b < 0.5 ? 'tumma' : 'vaalea' });
+  g.push({ text: 'Ei liikesumua', ok: s.mo === 0, fail: 'liikesumua' });
+  g.push({ text: 'Värit oikein (valkotasapaino)', ok: s.colorOk, fail: 'värit pielessä' });
+  if (ex.shake) g.push({ text: 'Suljinaika 1/polttoväli tai nopeampi', ok: s.sh >= s.focal, fail: 'kameran tärähdys' });
+  return g;
+}
+
+function renderGoals() {
+  const ex = curEx(), box = $('exInfo');
+  if (!ex) { box.innerHTML = '<div class="tip"><small>Valitse harjoitus yllä. Sovellus asettaa kohteen ja kulman, ja sinä säädät objektiivin ja asetukset.</small></div>'; return; }
+  const g = goalList(ex), ok = g.filter(x => x.ok).length;
+  box.innerHTML = '<div class="exhead">' + ex.title + ' (' + ok + '/' + g.length + ')</div>' +
+    '<div class="tip">' + ex.desc + '<br><small>Vinkki: ' + ex.rec + '</small></div>' +
+    g.map(x => '<div class="goal"><span class="gm ' + (x.ok ? 'g-ok' : 'g-no') + '">' + (x.ok ? '✓' : '✗') + '</span><span>' + x.text + '</span></div>').join('');
+}
 
 function curFocal() {
   return lenses[lensKey].zoom ? +$('focal').value : lenses[lensKey].focal;
@@ -334,7 +510,8 @@ function update() {
   $('bg').style.filter = 'blur(' + blurPx.toFixed(1) + 'px)';
 
   const mo = mode === 'photo' && sh < 125 ? (125 - sh) / 20 : 0;
-  $('subject').style.filter = 'blur(' + mo.toFixed(1) + 'px)';
+  const sj = $('subject');
+  if (sj) sj.style.filter = 'blur(' + mo.toFixed(1) + 'px)';
 
   const grainAmt = Math.min(1, Math.max(0, (Math.log2(iso / 100) - 2) / 4));
   drawNoise(grainAmt);
@@ -342,7 +519,9 @@ function update() {
   const expoOk = b >= 0.5 && b <= 2;
   const tips = [];
   tips.push(expoOk ? 'Valotus on hyvä.' : b < 0.5 ? 'Kuva on tumma: avaa aukkoa, nosta ISOa tai lisää valoa.' : 'Kuva on liian vaalea: pienennä aukkoa, laske ISOa tai käytä nopeampaa suljinaikaa.');
-  if (mo > 0) tips.push('Suljinaika on hidas ja pizza sumenee. Käytä vähintään 1/125.');
+  if (mo > 0) tips.push('Suljinaika on hidas ja kohde sumenee. Käytä vähintään 1/125.');
+  tips.push(SUBS[subKey].tips[angKey]);
+  if (mode === 'photo' && sh < focal) tips.push('Käden tärähdys: suljinaika 1/' + sh + ' on hitaampi kuin 1/' + focal + '. Käytä nopeampaa suljinaikaa tai tue kamera.');
   if (iso >= 3200) tips.push('Korkea ISO tuo kohinaa. A7C II kestää sitä hyvin, mutta valoa kannattaa lisätä.');
   if (!colorOk) tips.push(d > 0 ? 'Värit ovat liian lämpimiä: laske Kelvin-arvoa.' : 'Värit ovat liian kylmiä: nosta Kelvin-arvoa.');
   if (blurPx > 4) tips.push('Tausta sumenee paljon. Hyvä pizzan lähikuvaan.');
@@ -352,6 +531,8 @@ function update() {
   $('tips').innerHTML = tips.map(t => '<div class="tip">' + t + '</div>').join('');
 
   state = { expoOk, mo, colorOk, blurPx, focal, ap, sh, iso, wb, b };
+  $('hMode').textContent = (mode === 'video' ? 'VIDEO' : 'FOTO') + ' · ' + ANG[angKey].short;
+  renderGoals();
 }
 
 function shutterPress() {
@@ -360,15 +541,16 @@ function shutterPress() {
   f.classList.add('go');
   setTimeout(() => f.classList.remove('go'), 60);
   const s = state;
-  const issues = [];
+  let issues = [];
   if (!s.expoOk) issues.push(s.b < 0.5 ? 'tumma' : 'vaalea');
   if (s.mo > 0) issues.push('liikesumua');
   if (!s.colorOk) issues.push('värit pielessä');
+  const ex = curEx();
+  if (ex) issues = goalList(ex).filter(x => !x.ok).map(x => x.fail);
   const vf = $('vf');
   const w = vf.clientWidth, h = vf.clientHeight;
   const sc = $('scene').cloneNode(true);
-  const sub = sc.querySelector('.subject');
-  if (sub) sub.style.animation = 'none';
+  sc.querySelectorAll('.sw').forEach(e => { e.style.animation = 'none'; });
   sc.removeAttribute('id');
   sc.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
   const tn = document.createElement('div');
@@ -379,9 +561,9 @@ function shutterPress() {
   try { nz.src = $('noise').toDataURL(); } catch (e) {}
   const inner = sc.outerHTML + tn.outerHTML + nz.outerHTML;
   shots.unshift({
-    text: s.focal + ' mm, f/' + s.ap + ', 1/' + s.sh + ', ISO ' + s.iso + ', ' + s.wb + ' K',
+    text: SUBS[subKey].name + ', ' + ANG[angKey].label + ', ' + s.focal + ' mm, f/' + s.ap + ', 1/' + s.sh + ', ISO ' + s.iso + ', ' + s.wb + ' K',
     ok: issues.length === 0,
-    note: issues.length ? issues.join(', ') : 'onnistunut kuva',
+    note: (ex ? ex.title + ': ' : '') + (issues.length ? issues.join(', ') : 'onnistunut kuva'),
     snap: { w: w, h: h, inner: inner }
   });
   shots = shots.slice(0, 8);
@@ -418,10 +600,10 @@ function clearShots() { shots = []; renderShots(); }
 
 function preset(name) {
   const p = {
-    pizza:    { lens: 'p35', ap: 1, sh: 1, iso: 4, wb: 3200, light: 0, mode: 'photo' },
-    family:   { lens: 'kit', focal: 40, ap: 4, sh: 2, iso: 3, wb: 5500, light: 1, mode: 'photo' },
-    portrait: { lens: 'p85', ap: 0, sh: 3, iso: 0, wb: 5500, light: 1, mode: 'photo' },
-    ad:       { lens: 'p35', ap: 2, sh: 1, iso: 5, wb: 3200, light: 0, mode: 'video' }
+    pizza:    { sub: 'pizza', ang: 'a45', lens: 'p35', ap: 1, sh: 1, iso: 4, wb: 3200, light: 0, mode: 'photo' },
+    family:   { sub: 'group', ang: 'eye', lens: 'kit', focal: 40, ap: 4, sh: 2, iso: 3, wb: 5500, light: 1, mode: 'photo' },
+    portrait: { sub: 'portrait', ang: 'eye', lens: 'p85', ap: 0, sh: 3, iso: 0, wb: 5500, light: 1, mode: 'photo' },
+    ad:       { sub: 'pizza', ang: 'a45', lens: 'p35', ap: 2, sh: 1, iso: 5, wb: 3200, light: 0, mode: 'video' }
   }[name];
   if (p.focal) $('focal').value = p.focal;
   lensKey = p.lens;
@@ -431,6 +613,9 @@ function preset(name) {
   $('iso').value = p.iso;
   $('wb').value = p.wb;
   $('light').value = p.light;
+  exId = null;
+  subKey = p.sub; angKey = p.ang;
+  renderSel(); renderExList(); renderStage();
   setMode(p.mode);
 }
 
@@ -440,6 +625,19 @@ $('mVideo').addEventListener('click', () => setMode('video'));
 $('shutter').addEventListener('click', shutterPress);
 ['focal', 'ap', 'sh', 'iso', 'wb', 'light'].forEach(id => $(id).addEventListener('input', update));
 window.addEventListener('resize', update);
+$('subBtns').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (b && b.dataset.s) { subKey = b.dataset.s; renderSel(); renderStage(); update(); }
+});
+$('angBtns').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (b && b.dataset.a) { angKey = b.dataset.a; renderSel(); renderStage(); update(); }
+});
+$('exList').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (b) selectEx(b.dataset.e);
+});
+renderSel(); renderExList(); renderStage();
 update();
 </script>
 </body>
