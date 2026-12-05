@@ -1,0 +1,849 @@
+<title>Kamera-sovellus harjoitus</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; padding: 12px; background: #0f1020; color: #f2f2f7; font-family: system-ui, sans-serif; max-width: 560px; margin-inline: auto; }
+  h1 { font-size: 20px; margin: 4px 0 10px; }
+  .vf { position: relative; height: 320px; border-radius: 16px; overflow: hidden; background: #1b1530; border: 2px solid #2a2a44; }
+  .scene { position: absolute; inset: 0; }
+  .world { position: absolute; inset: 0; transform-origin: 50% 85%; transition: transform .25s; }
+  .bg { position: absolute; inset: 0; background: linear-gradient(#2b1f4a, #5a2d5e 60%, #8a3a4a); }
+  .bk { position: absolute; border-radius: 50%; opacity: .95; }
+  .table { position: absolute; left: -10%; right: -10%; bottom: 0; height: 120px; background: linear-gradient(#a8652f, #6d3a18); }
+  .plate { position: absolute; left: 50%; bottom: 36px; width: 190px; height: 190px; margin-left: -95px; border-radius: 50%; background: #f1f1f1; box-shadow: 0 6px 0 #c9c9c9; }
+  .subject { position: absolute; left: 50%; bottom: 46px; width: 170px; height: 170px; margin-left: -85px; animation: sway 1.6s ease-in-out infinite; }
+  @keyframes sway { 0%,100% { transform: translateX(-5px); } 50% { transform: translateX(5px); } }
+  .pizza { position: absolute; inset: 0; border-radius: 50%; background: #d9964a; }
+  .cheese { position: absolute; inset: 12px; border-radius: 50%; background: #f7c948; }
+  .sauce { position: absolute; inset: 28px; border-radius: 50%; background: #f4b83a; }
+  .pep { position: absolute; width: 26px; height: 26px; border-radius: 50%; background: #d1342f; border: 2px solid #a82320; }
+  .basil { position: absolute; width: 18px; height: 11px; border-radius: 50%; background: #2fb25a; }
+  .tint, .noise { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; transition: opacity .35s; }
+  .flash.go { opacity: 1; transition: none; }
+  .hud-top, .hud-bot { position: absolute; left: 0; right: 0; display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; font-size: 13px; font-weight: 600; z-index: 3; text-shadow: 0 1px 3px #000; }
+  .hud-top { top: 0; background: linear-gradient(rgba(0,0,0,.55), transparent); }
+  .hud-bot { bottom: 0; background: linear-gradient(transparent, rgba(0,0,0,.65)); flex-direction: column; gap: 6px; align-items: stretch; padding-bottom: 10px; }
+  .row { display: flex; justify-content: space-between; align-items: center; }
+  .chip { padding: 2px 8px; border-radius: 6px; background: rgba(0,0,0,.45); }
+  .rec { color: #ff4b4b; }
+  .blink { animation: bl 1s steps(2) infinite; }
+  @keyframes bl { 50% { opacity: .2; } }
+  .focus { position: absolute; left: 50%; top: 46%; width: 90px; height: 90px; margin: -45px 0 0 -45px; border: 2px solid #3dff7a; border-radius: 6px; z-index: 3; box-shadow: 0 0 8px #3dff7a; pointer-events: none; }
+  .meter { position: relative; height: 10px; border-radius: 5px; background: linear-gradient(90deg, #ff4b4b, #ffd23d 35%, #3dff7a 50%, #ffd23d 65%, #ff4b4b); }
+  .mark { position: absolute; top: -4px; width: 4px; height: 18px; background: #fff; border-radius: 2px; transform: translateX(-2px); box-shadow: 0 0 4px #000; }
+  .autoval { color: #ffd23d; }
+  .lens, .prog { display: flex; gap: 6px; flex-wrap: wrap; margin: 12px 0 0; }
+  button { font-family: inherit; }
+  .lens button, .prog button, .modes button, .pre button { border: 0; border-radius: 12px; padding: 10px 12px; font-size: 14px; font-weight: 600; color: #fff; background: #2b2b4a; cursor: pointer; }
+  .lens button.on { background: #7c5cff; }
+  .prog button.on { background: #ffa21f; color: #1a1200; }
+  .modes { display: flex; gap: 8px; margin-top: 10px; align-items: center; }
+  .modes button.on { background: #ff4b8a; }
+  .modes button.shutterbtn { margin-left: auto; width: 62px; height: 62px; border-radius: 50%; border: 5px solid #fff; background: #ff4b4b; padding: 0; flex: none; }
+  .modes button.shutterbtn.rec { border-radius: 16px; background: #ff4b4b; animation: bl 1s steps(2) infinite; }
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .card { border-radius: 14px; padding: 10px 12px; }
+  .card label { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+  .card b { font-size: 16px; white-space: nowrap; }
+  .card input[type=range] { width: 100%; margin: 4px 0 2px; }
+  .card input:disabled { opacity: .55; }
+  .c1 { background: #ff8a3d33; border: 1px solid #ff8a3d; }
+  .c2 { background: #3d9bff33; border: 1px solid #3d9bff; }
+  .c3 { background: #3dff9a33; border: 1px solid #3dff9a; }
+  .c4 { background: #ff4b8a33; border: 1px solid #ff4b8a; }
+  .c5 { background: #7c5cff33; border: 1px solid #7c5cff; }
+  .c6 { background: #ffd23d33; border: 1px solid #ffd23d; }
+  .wide { grid-column: 1 / 3; }
+  select { width: 100%; padding: 8px; border-radius: 8px; border: 0; font-size: 14px; background: #1b1530; color: #fff; margin-top: 4px; }
+  .pre { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
+  .pre button { background: #1d3b3a; border: 1px solid #2fd6b3; }
+  .panel { margin-top: 12px; padding: 12px; border-radius: 14px; background: #1b1b34; font-size: 14px; line-height: 1.5; }
+  .panel h2 { font-size: 15px; margin: 0 0 6px; }
+  .tip { padding: 6px 0; border-bottom: 1px solid #2c2c4c; }
+  .tip:last-child { border: 0; }
+  .dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+  small { color: #9a9ac0; }
+  .ok { color: #3dff7a; }
+  .no { color: #ff6b6b; }
+  .snapbox { position: relative; overflow: hidden; border-radius: 8px; flex: none; }
+  .snapin { position: relative; overflow: hidden; transform-origin: 0 0; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .shotcard { background: #14142a; border-radius: 10px; padding: 6px; cursor: pointer; font-size: 12px; }
+  .viewer { position: fixed; inset: 0; background: rgba(5,5,15,.95); display: none; overflow-y: auto; padding: 12px; z-index: 50; }
+  .viewer.open { display: block; }
+  .vbody { max-width: 520px; margin: 0 auto; }
+  .clear, .close { margin-top: 10px; border: 0; border-radius: 10px; padding: 10px 14px; background: #2b2b4a; color: #fff; font-size: 14px; cursor: pointer; }
+  .close { background: #7c5cff; width: 100%; font-size: 16px; }
+  .goal div { padding: 2px 0; }
+  details { margin-top: 8px; background: #14142a; border-radius: 10px; padding: 8px 10px; }
+  summary { cursor: pointer; font-weight: 700; }
+  details p { margin: 6px 0 0; }
+  .plan label { display: flex; gap: 8px; align-items: flex-start; margin-top: 6px; font-size: 13px; }
+  .plan input { margin-top: 3px; }
+
+  .fg { position: absolute; inset: 0; }
+  .hl, .shade { position: absolute; inset: 0; border-radius: 50%; pointer-events: none; }
+  .band { position: absolute; left: 0; right: 0; bottom: 0; height: 0; background: #000; display: none; }
+  .card label.chk, label.chk { display: flex; gap: 8px; align-items: center; font-size: 14px; font-weight: 700; cursor: pointer; }
+  .ltw { overflow-x: auto; margin-top: 8px; }
+  .lt { display: grid; grid-template-columns: 1.5fr .6fr 1fr 1fr 1fr; gap: 6px 10px; font-size: 12px; min-width: 440px; }
+  .lt b { color: #c9c9ff; }
+  .lt .cur { color: #ffd23d; font-weight: 700; }
+  .finfo { margin-top: 10px; }
+</style>
+<h1>Kamera-sovellus</h1>
+
+<div class="vf" id="vf">
+  <div class="scene" id="scene">
+    <div class="world" id="world">
+      <div class="bg" id="bg">
+        <div class="bk" style="left:6%;top:12%;width:46px;height:46px;background:#ff7a59"></div>
+        <div class="bk" style="left:24%;top:30%;width:34px;height:34px;background:#ffd166"></div>
+        <div class="bk" style="left:42%;top:8%;width:52px;height:52px;background:#06d6a0"></div>
+        <div class="bk" style="left:62%;top:26%;width:40px;height:40px;background:#4cc9f0"></div>
+        <div class="bk" style="left:80%;top:10%;width:48px;height:48px;background:#f72585"></div>
+        <div class="bk" style="left:88%;top:36%;width:30px;height:30px;background:#ffd166"></div>
+        <div class="bk" style="left:12%;top:46%;width:38px;height:38px;background:#4cc9f0"></div>
+      </div>
+      <div class="fg" id="fg">
+      <div class="table"></div>
+      <div class="plate" id="plate"></div>
+      <div class="subject" id="subject">
+        <div class="pizza"></div><div class="cheese"></div><div class="sauce"></div>
+        <div class="pep" style="left:38px;top:40px"></div>
+        <div class="pep" style="left:100px;top:34px"></div>
+        <div class="pep" style="left:70px;top:76px"></div>
+        <div class="pep" style="left:34px;top:100px"></div>
+        <div class="pep" style="left:104px;top:98px"></div>
+        <div class="basil" style="left:72px;top:50px;transform:rotate(30deg)"></div>
+        <div class="basil" style="left:52px;top:80px;transform:rotate(-40deg)"></div>
+        <div class="basil" style="left:96px;top:72px;transform:rotate(70deg)"></div>
+        <div class="basil" style="left:80px;top:112px;transform:rotate(10deg)"></div>
+        <div class="hl" id="hl"></div><div class="shade" id="shade"></div>
+      </div>
+      </div>
+    </div>
+    <div class="band" id="band"></div>
+  </div>
+  <div class="tint" id="tint"></div>
+  <canvas class="noise" id="noise"></canvas>
+  <div class="focus"></div>
+  <div class="flash" id="flash"></div>
+  <div class="hud-top">
+    <span class="chip" id="hMode">FOTO · A</span>
+    <span class="chip" id="hLens">35 mm</span>
+    <span class="chip" id="hRec">AF-S</span>
+  </div>
+  <div class="hud-bot">
+    <div class="row">
+      <span id="hSh">1/60</span>
+      <span id="hAp">F1.8</span>
+      <span id="hIso">ISO 1600</span>
+      <span id="hWb">3200K</span>
+    </div>
+    <div class="meter"><div class="mark" id="mark"></div></div>
+  </div>
+</div>
+
+<div class="prog" id="progBtns">
+  <button data-p="auto">AUTO</button>
+  <button data-p="A" class="on">A (aukko)</button>
+  <button data-p="M">M (manuaali)</button>
+</div>
+
+<div class="lens" id="lensBtns">
+  <button data-l="kit">Kit 28–60 f/4–5.6</button>
+  <button data-l="t2875">Tamron 28–75 f/2.8</button>
+  <button data-l="p35" class="on">35 mm f/1.8</button>
+  <button data-l="p85">85 mm f/1.4</button>
+</div>
+
+<div class="modes">
+  <button id="mPhoto" class="on">Valokuva</button>
+  <button id="mVideo">Video</button>
+  <button id="shutter" class="shutterbtn" aria-label="Laukaisin"></button>
+</div>
+
+<div class="cards">
+  <div class="card c5 wide">
+    <label><span>Zoom (kit ja Tamron)</span><b id="fV">35 mm</b></label>
+    <input type="range" id="focal" min="28" max="60" step="1" value="35">
+  </div>
+  <div class="card c1">
+    <label><span id="apL">Aukko</span><b id="apV">f/1.8</b></label>
+    <input type="range" id="ap" min="0" max="7" step="1" value="1">
+  </div>
+  <div class="card c2">
+    <label><span id="shL">Suljinaika</span><b id="shV">1/125</b></label>
+    <input type="range" id="sh" min="0" max="7" step="1" value="2">
+  </div>
+  <div class="card c3">
+    <label><span id="isoL">ISO</span><b id="isoV">1600</b></label>
+    <input type="range" id="iso" min="0" max="6" step="1" value="4">
+  </div>
+  <div class="card c4">
+    <label><span id="wbL">Valkotasapaino</span><b id="wbV">3200 K</b></label>
+    <input type="range" id="wb" min="2500" max="7500" step="100" value="3200">
+  </div>
+  <div class="card c6">
+    <label><span>Valaistus</span></label>
+    <select id="light">
+      <option value="0" selected>Hämärä ravintola</option>
+      <option value="1">Ikkunavalo</option>
+      <option value="2">Kirkas päivä ulkona</option>
+      <option value="3">Sisävalo (sali, buffet)</option>
+    </select>
+  </div>
+  <div class="card c6">
+    <label><span>Min. suljinaika (A-tila)</span></label>
+    <select id="minSh">
+      <option value="60">1/60</option>
+      <option value="125" selected>1/125</option>
+      <option value="250">1/250</option>
+      <option value="500">1/500</option>
+    </select>
+  </div>
+</div>
+
+<div class="panel" id="flashPanel">
+  <h2>Salama: Godox V1mid-S + softbox</h2>
+  <label class="chk"><input type="checkbox" id="fOn"> Salama päällä (vain valokuva)</label>
+  <div class="cards">
+    <div class="card c1">
+      <label><span>Softbox</span></label>
+      <select id="fSb">
+        <option value="none">Ei softboxia (paljas)</option>
+        <option value="kx65" selected>KX65 65 cm</option>
+        <option value="kx65g">KX65 + kennosto</option>
+        <option value="s90">90 cm softbox</option>
+      </select>
+    </div>
+    <div class="card c2">
+      <label><span>Valon suunta</span></label>
+      <select id="fDir">
+        <option value="front">Edestä</option>
+        <option value="left" selected>Sivulta vasemmalta 45°</option>
+        <option value="right">Sivulta oikealta 45°</option>
+        <option value="back">Takaa (vastavalo)</option>
+      </select>
+    </div>
+    <div class="card c3">
+      <label><span>Etäisyys kohteesta</span><b id="fDV">1.5 m</b></label>
+      <input type="range" id="fDist" min="0.5" max="4" step="0.1" value="1.5">
+    </div>
+    <div class="card c4">
+      <label><span>Salaman tila</span></label>
+      <select id="fMode">
+        <option value="ttl" selected>TTL (automaatti)</option>
+        <option value="m">Manuaali</option>
+      </select>
+    </div>
+    <div class="card c5">
+      <label><span id="fPL">Teho</span><b id="fPV">1/8</b></label>
+      <input type="range" id="fPow" min="0" max="7" step="1" value="3">
+    </div>
+    <div class="card c6">
+      <label><span>Taustan tummennus</span><b id="fAV">-1.5 EV</b></label>
+      <input type="range" id="fAmb" min="-3" max="0" step="0.5" value="-1.5">
+    </div>
+    <div class="card c1 wide">
+      <label class="chk"><input type="checkbox" id="fHss"> HSS (nopea synkronointi, yli 1/160)</label>
+    </div>
+  </div>
+  <div class="finfo" id="fInfo"></div>
+</div>
+
+<div class="panel">
+  <h2>Valo ja objektiivit</h2>
+  <small>Kuinka paljon salamatehoa jokainen objektiivi tarvitsee, kun etäisyys, softbox ja ISO pysyvät nykyisinä.</small>
+  <div class="ltw"><div class="lt" id="lensTbl"></div></div>
+</div>
+
+<div class="pre">
+  <button onclick="preset('pizza')">Pizza hämärässä</button>
+  <button onclick="preset('family')">Perhekuva</button>
+  <button onclick="preset('portrait')">Muotokuva 85 mm</button>
+  <button onclick="preset('ad')">Mainosvideo</button>
+  <button onclick="preset('v1')">V1 + softbox ulkona</button>
+</div>
+
+<div class="panel">
+  <h2>Vinkit</h2>
+  <div id="tips"></div>
+</div>
+
+<div class="panel">
+  <h2>Harjoitukset</h2>
+  <select id="taskSel">
+    <option value="-1">Valitse harjoitus</option>
+    <option value="0">1. Perhekuva: kolme lasta ja äiti sohvalla</option>
+    <option value="1">2. Jalkapallo koulun salissa</option>
+    <option value="2">3. Värikäs ravintolalounas</option>
+    <option value="3">4. Lounasbuffet</option>
+    <option value="4">5. Muotokuva kesäpäivänä puistossa</option>
+    <option value="5">6. V1 + softbox: muotokuva ulkona</option>
+    <option value="6">7. Täytesalama kirkkaassa auringossa</option>
+    <option value="7">8. Pizza sivusta softboxilla ravintolassa</option>
+    <option value="8">9. Kit-objektiivi hämärässä salamalla</option>
+  </select>
+  <div class="goal" id="taskOut"><small>Valitse harjoitus, niin näet mitä pitää saada kuntoon. Ota sitten kuva punaisella laukaisimella.</small></div>
+</div>
+
+<div class="panel">
+  <h2>Otetut kuvat</h2>
+  <div id="shots"><small>Paina punaista laukaisinta, niin kuva avautuu isona ja tallentuu tähän.</small></div>
+  <button class="clear" onclick="clearShots()">Tyhjennä kuvat</button>
+</div>
+
+<div class="panel plan">
+  <h2>Viikon harjoitussuunnitelma</h2>
+  <small>Kymmenen minuuttia päivässä. Ruksaa tehdyt päivät.</small>
+  <details><summary>Päivä 1: aukko</summary>
+    <p>Kuvaa sama kohde (pizza tai kahvikuppi) aukoilla f/1.8, f/2.8 ja f/5.6. Katso, miten tausta muuttuu.</p>
+    <label><input type="checkbox" data-d="1"> Tehty</label></details>
+  <details><summary>Päivä 2: valo</summary>
+    <p>Kuvaa sama kohde ikkunan vieressä ja hämärässä. Katso, miten ISO ja suljinaika muuttuvat A-tilassa.</p>
+    <label><input type="checkbox" data-d="2"> Tehty</label></details>
+  <details><summary>Päivä 3: rajaus</summary>
+    <p>Kuvaa annos ylhäältä, vinosti ja lähietäisyydeltä. Valitse paras ja mieti, miksi se toimii.</p>
+    <label><input type="checkbox" data-d="3"> Tehty</label></details>
+  <details><summary>Päivä 4: väri</summary>
+    <p>Kuvaa värikäs lounas (tomaatti, salaatti, ranskalaiset). Opettele säätämään valkotasapaino, kunnes valkoinen on valkoista.</p>
+    <label><input type="checkbox" data-d="4"> Tehty</label></details>
+  <details><summary>Päivä 5: video</summary>
+    <p>Kuvaa 10 sekunnin otoksia: kädet laittavat ruokaa. 25 kuvaa sekunnissa, suljinaika 1/50.</p>
+    <label><input type="checkbox" data-d="5"> Tehty</label></details>
+  <details><summary>Päivä 6: perhekuva</summary>
+    <p>Kuvaa ihmiset sohvalla. Aukko f/4–f/5.6 ja suljinaika vähintään 1/125. Ota sarja, koska joku räpäyttää aina.</p>
+    <label><input type="checkbox" data-d="6"> Tehty</label></details>
+  <details><summary>Päivä 7: ravintola</summary>
+    <p>Kuvaa viisi annoskuvaa ja kolme lyhyttä videota. Valitse parhaat ja tee niistä pieni portfolio.</p>
+    <label><input type="checkbox" data-d="7"> Tehty</label></details>
+  <details><summary>Päivä 8: V1 ja softbox</summary>
+    <p>Kuvaa sama kohde ilman salamaa, paljaalla salamalla ja softboxilla. Vaihda etäisyyttä 1 m ja 3 m. Katso varjojen reunat ja taustan kirkkaus.</p>
+    <label><input type="checkbox" data-d="8"> Tehty</label></details>
+</div>
+
+<p><small>Yksinkertaistettu malli: näyttää asetusten vaikutuksen suunnan, ei ole tarkka simulaatio.</small></p>
+
+<div class="viewer" id="viewer">
+  <div class="vbody" id="vbody"></div>
+</div>
+
+<script>
+const apList = [1.4, 1.8, 2.8, 4, 5.6, 8, 11, 16];
+const shList = [30, 60, 125, 250, 500, 1000, 2000, 4000];
+const isoList = [100, 200, 400, 800, 1600, 3200, 6400];
+const trueK = [3200, 6000, 5500, 4000];
+const lightLevel = [0.25, 8, 64, 2];
+const lenses = {
+  kit: { zoom: true, min: 28, max: 60, ap: f => 4 + (f - 28) / 32 * 1.6 },
+  t2875: { zoom: true, min: 28, max: 75, ap: () => 2.8 },
+  p35: { zoom: false, focal: 35, ap: () => 1.8 },
+  p85: { zoom: false, focal: 85, ap: () => 1.4 }
+};
+const $ = id => document.getElementById(id);
+let mode = 'photo';
+let program = 'A';
+let lensKey = 'p35';
+let recording = false;
+let recSec = 0, recTimer = null;
+let state = {};
+let shots = [];
+let task = -1;
+
+const tasks = [
+  { light: 1, hint: 'Ikkunavalo on noin 6000 K.',
+    items: s => [['Hyvä valotus', s.expoOk], ['Aukko f/4–f/8, kaikki terävinä', s.ap >= 4 && s.ap <= 8], ['Suljinaika vähintään 1/125', s.sh >= 125], ['Värit neutraalit', s.colorOk]] },
+  { light: 3, hint: 'Salin valo on noin 4000 K. Lapset liikkuvat nopeasti.',
+    items: s => [['Hyvä valotus', s.expoOk], ['Suljinaika vähintään 1/500', s.sh >= 500], ['Aukko f/2.8 tai leveämpi', s.ap <= 2.8], ['ISO enintään 6400', s.iso <= 6400], ['Värit neutraalit', s.colorOk]] },
+  { light: 0, hint: 'Ravintolan lamppuvalo on noin 3200 K.',
+    items: s => [['Hyvä valotus', s.expoOk], ['Värit neutraalit', s.colorOk], ['Ei liikesumua', s.mo === 0], ['Aukko f/2.8–f/5.6', s.ap >= 2.8 && s.ap <= 5.6]] },
+  { light: 3, hint: 'Kattovalo on noin 4000 K. Kuvaa pitkä rivi vinosti sivusta.',
+    items: s => [['Hyvä valotus', s.expoOk], ['Aukko f/2.8–f/4', s.ap >= 2.8 && s.ap <= 4], ['Suljinaika vähintään 1/60', s.sh >= 60], ['Värit neutraalit', s.colorOk]] },
+  { light: 2, hint: 'Päivänvalo on noin 5500 K. Pyydä henkilö seisomaan kauas taustasta.',
+    items: s => [['Hyvä valotus', s.expoOk], ['Aukko f/2.8 tai leveämpi', s.ap <= 2.8], ['Tausta sumenee paljon', s.blurPx > 4], ['Värit neutraalit', s.colorOk]] },
+  { light: 2, hint: 'Aseta salama päälle, softbox 65 cm ja HSS päälle. Tummenna tausta, niin kohde erottuu.',
+    items: s => [['Salama päällä', s.flash], ['Softbox vähintään 65 cm', s.flash && s.sbSize >= 65], ['Kohde valotettu hyvin', s.expoOk], ['Tausta vähintään 1 EV tummempi', s.bBg < s.b / 1.8], ['Aukko f/2.8 tai leveämpi', s.ap <= 2.8], ['Ei mustaa raitaa (HSS tai 1/160)', !s.syncBad], ['Värit neutraalit', s.colorOk]] },
+  { light: 2, hint: 'Täytesalama pehmentää varjot. Salaman osuus kohteen valosta 20–50 %.',
+    items: s => [['Salama päällä', s.flash], ['Kohde valotettu hyvin', s.expoOk], ['Salaman osuus 20–50 %', s.flash && s.share >= 0.2 && s.share <= 0.5], ['HSS päällä, jos suljin yli 1/160', !s.syncBad], ['Värit neutraalit', s.colorOk]] },
+  { light: 0, hint: 'Valitse 35 mm, sivuvalo ja pehmeä softbox. Salama antaa valon, joten ISO pysyy matalana.',
+    items: s => [['Salama päällä', s.flash], ['Valo sivulta', s.flash && (s.dir === 'left' || s.dir === 'right')], ['Softbox vähintään 65 cm', s.flash && s.sbSize >= 65], ['ISO enintään 1600', s.iso <= 1600], ['Kohde valotettu hyvin', s.expoOk], ['Ei liikesumua', s.mo === 0]] },
+  { light: 0, hint: 'Valitse kit-objektiivi. Sen aukko on pieni, mutta salama korvaa puuttuvan valon.',
+    items: s => [['Kit-objektiivi valittu', s.lens === 'kit'], ['Salama päällä', s.flash], ['ISO enintään 1600', s.iso <= 1600], ['Kohde valotettu hyvin', s.expoOk], ['Ei liikesumua', s.mo === 0], ['Värit neutraalit', s.colorOk]] }
+];
+
+const SYNC = 160;
+const SB = {
+  none: { n: 'paljas salama', size: 6, f: 1 },
+  kx65: { n: 'KX65 65 cm', size: 65, f: 0.55 },
+  kx65g: { n: 'KX65 65 cm + kennosto', size: 65, f: 0.4 },
+  s90: { n: '90 cm softbox', size: 90, f: 0.5 }
+};
+const DIRN = { front: 'edestä', left: 'sivulta vasemmalta', right: 'sivulta oikealta', back: 'takaa' };
+function v1gn(focal) { return 44 + (Math.min(Math.max(focal, 28), 105) - 28) / 77 * 14; }
+function syncLoss(sh, hss) { return sh > SYNC ? SYNC / sh * (hss ? 0.8 : 1) : 1; }
+function powLabel(P) { if (P <= 0.001) return 'ei'; const n = Math.round(1 / P); return n <= 1 ? '1/1' : '1/' + n; }
+
+function flashModel(o) {
+  const d = +$('fDist').value, sb = SB[$('fSb').value], dir = $('fDir').value, hss = $('fHss').checked;
+  const r = { on: o.on, bf: 0, bfBg: 0, P: 0, bSubj: o.b0, bBg: o.b0, share: 0, kEff: o.kAmb, syncBad: false, band: 0, soft: 0, dist: d, sb: sb, dir: dir, full: 0, cap: false, ttl: $('fMode').value === 'ttl' };
+  r.soft = Math.min(1, (sb.size / 100) / d / 0.8);
+  if (!o.on) return r;
+  const loss = syncLoss(o.sh, hss);
+  if (o.sh > SYNC && !hss) { r.syncBad = true; r.band = Math.min(0.7, 1 - SYNC / o.sh); }
+  const dirF = dir === 'back' ? 0.5 : 1;
+  const full = Math.pow(v1gn(o.focal) * sb.f / (d * o.ap), 2) * (o.iso / 100) * loss * dirF;
+  r.full = full;
+  let P;
+  if (r.ttl) {
+    const need = Math.max(0, 1 - o.b0);
+    P = full > 0 ? need / full : 0;
+    if (P > 1) { r.cap = true; P = 1; }
+    if (P < 0.004) P = 0;
+  } else {
+    P = Math.pow(2, -(+$('fPow').value));
+  }
+  r.P = P;
+  r.bf = full * P;
+  r.bfBg = r.bf * Math.pow(d / (d + 1.5), 2);
+  r.bSubj = o.b0 + r.bf;
+  r.bBg = o.b0 + r.bfBg;
+  r.share = r.bf / (r.bSubj || 1);
+  r.kEff = r.share * 5600 + (1 - r.share) * o.kAmb;
+  return r;
+}
+
+function renderLensTbl(F, iso, sh) {
+  const d = +$('fDist').value, sbF = SB[$('fSb').value].f, hss = $('fHss').checked;
+  const dirF = $('fDir').value === 'back' ? 0.5 : 1;
+  const loss = syncLoss(sh, hss);
+  const rows = [
+    ['Kit 28 mm', 28, lenses.kit.ap(28), 'kit'], ['Kit 60 mm', 60, lenses.kit.ap(60), 'kit'],
+    ['Tamron 28 mm', 28, 2.8, 't2875'], ['Tamron 75 mm', 75, 2.8, 't2875'],
+    ['35 mm kiinteä', 35, 1.8, 'p35'], ['85 mm kiinteä', 85, 1.4, 'p85']
+  ];
+  let h = '<b>Objektiivi</b><b>Aukko</b><b>Teho (täysi valotus)</b><b>Nykyinen teho</b><b>Tausta</b>';
+  rows.forEach(r => {
+    const full = Math.pow(v1gn(r[1]) * sbF / (d * r[2]), 2) * (iso / 100) * loss * dirF;
+    const need = 1 / full;
+    const needTxt = need > 1 ? 'ei riitä' : powLabel(need);
+    let cur = '–';
+    if (F.on && !F.ttl) { const ev = Math.log2(full * F.P); cur = (ev >= 0 ? '+' : '') + ev.toFixed(1) + ' EV'; }
+    else if (F.on) cur = 'TTL';
+    const bl = (r[1] / 35) * 12 / r[2];
+    const bt = bl < 3 ? 'tarkka' : bl < 8 ? 'keskisuuri sumeus' : 'iso sumeus';
+    const sel = (lensKey === r[3] && ((lenses[r[3]].zoom && Math.abs(curFocal() - r[1]) < 4) || !lenses[r[3]].zoom));
+    const cl = sel ? ' class="cur"' : '';
+    h += '<span' + cl + '>' + r[0] + '</span><span' + cl + '>f/' + r[2].toFixed(1) + '</span><span' + cl + '>' + needTxt + '</span><span' + cl + '>' + cur + '</span><span' + cl + '>' + bt + '</span>';
+  });
+  $('lensTbl').innerHTML = h;
+}
+
+function curFocal() {
+  return lenses[lensKey].zoom ? +$('focal').value : lenses[lensKey].focal;
+}
+
+function nearestIdx(list, v) {
+  let best = 0, bd = Infinity;
+  list.forEach((x, i) => {
+    const d = Math.abs(Math.log(x / v));
+    if (d < bd) { bd = d; best = i; }
+  });
+  return best;
+}
+
+function autoExpose(ap, Lv, minSh, video) {
+  let sh = minSh;
+  let isoNeed = ap * ap * sh / (0.625 * Lv);
+  let limited = '';
+  if (isoNeed < 100) {
+    if (video) { isoNeed = 100; }
+    else { sh = 0.625 * Lv * 100 / (ap * ap); isoNeed = 100; }
+  } else if (isoNeed > 6400) {
+    if (video) { isoNeed = 6400; limited = 'iso'; }
+    else {
+      sh = 0.625 * Lv * 6400 / (ap * ap);
+      isoNeed = 6400;
+      limited = 'iso';
+      if (sh < minSh) limited = 'slow';
+    }
+  }
+  sh = Math.max(30, Math.min(4000, sh));
+  return { shIdx: nearestIdx(shList, sh), isoIdx: nearestIdx(isoList, isoNeed), limited: limited };
+}
+
+function setLens(k) {
+  lensKey = k;
+  document.querySelectorAll('#lensBtns button').forEach(b => b.classList.toggle('on', b.dataset.l === k));
+  update();
+}
+
+function setProgram(p) {
+  program = p;
+  document.querySelectorAll('#progBtns button').forEach(b => b.classList.toggle('on', b.dataset.p === p));
+  update();
+}
+
+function setMode(m) {
+  mode = m;
+  if (m !== 'video' && recording) toggleRec();
+  $('mPhoto').classList.toggle('on', m === 'photo');
+  $('mVideo').classList.toggle('on', m === 'video');
+  update();
+}
+
+function toggleRec() {
+  recording = !recording;
+  $('shutter').classList.toggle('rec', recording);
+  if (recording) {
+    recSec = 0;
+    recTimer = setInterval(() => { recSec++; updateRec(); }, 1000);
+  } else {
+    clearInterval(recTimer);
+  }
+  updateRec();
+}
+
+function updateRec() {
+  const r = $('hRec');
+  if (mode === 'video' && recording) {
+    const m = String(Math.floor(recSec / 60)).padStart(2, '0');
+    const s = String(recSec % 60).padStart(2, '0');
+    r.innerHTML = '<span class="rec blink">●</span> ' + m + ':' + s;
+  } else {
+    r.textContent = mode === 'video' ? 'STBY' : 'AF-S';
+  }
+}
+
+function drawNoise(amount) {
+  const c = $('noise');
+  const w = c.clientWidth || 500, h = c.clientHeight || 320;
+  if (c.width !== w) c.width = w;
+  if (c.height !== h) c.height = h;
+  const ctx = c.getContext('2d');
+  ctx.clearRect(0, 0, w, h);
+  const n = Math.floor(amount * 5000);
+  for (let i = 0; i < n; i++) {
+    const v = Math.random() < 0.5 ? 0 : 255;
+    ctx.fillStyle = 'rgba(' + v + ',' + v + ',' + v + ',0.35)';
+    ctx.fillRect(Math.random() * w, Math.random() * h, 2, 2);
+  }
+}
+
+function update() {
+  const video = mode === 'video';
+  const L = lenses[lensKey];
+  if (L.zoom) {
+    const fs = $('focal');
+    fs.min = L.min; fs.max = L.max;
+    if (+fs.value < L.min) fs.value = L.min;
+    if (+fs.value > L.max) fs.value = L.max;
+  }
+  const focal = curFocal();
+  const maxAp = L.ap(focal);
+  let minIdx = apList.findIndex(a => a >= maxAp - 0.01);
+  if (minIdx < 0) minIdx = 0;
+  const apSlider = $('ap');
+  apSlider.min = minIdx;
+  if (+apSlider.value < minIdx) apSlider.value = minIdx;
+
+  const light = +$('light').value;
+  const Lv = lightLevel[light];
+
+  if (program === 'auto') {
+    apSlider.value = Math.max(minIdx, 2);
+  }
+  const ap = apList[+apSlider.value];
+  const fUI = $('fOn').checked && !video;
+  const LvA = (fUI && program !== 'M') ? Lv * Math.pow(2, -(+$('fAmb').value)) : Lv;
+
+  let limited = '';
+  if (program !== 'M') {
+    const minSh = video ? 50 : (program === 'auto' ? 125 : +$('minSh').value);
+    const r = autoExpose(ap, LvA, minSh, video);
+    $('sh').value = r.shIdx;
+    $('iso').value = r.isoIdx;
+    limited = r.limited;
+  }
+  const sh = video ? 50 : shList[+$('sh').value];
+  const iso = isoList[+$('iso').value];
+  const b0 = 0.625 * Lv * iso / (ap * ap * sh);
+  const F = flashModel({ on: fUI, focal: focal, ap: ap, iso: iso, sh: sh, b0: b0, kAmb: trueK[light] });
+  if (program === 'auto') $('wb').value = Math.round(F.kEff / 100) * 100;
+  const wb = +$('wb').value;
+
+  $('focal').disabled = !L.zoom;
+  apSlider.disabled = program === 'auto';
+  $('sh').disabled = program !== 'M' || video;
+  $('iso').disabled = program !== 'M';
+  $('wb').disabled = program === 'auto';
+  $('minSh').disabled = program !== 'A' || video;
+  $('fOn').disabled = video;
+  ['fSb', 'fDir', 'fDist', 'fMode', 'fHss'].forEach(id => { $(id).disabled = !fUI; });
+  $('fPow').disabled = !fUI || F.ttl;
+  $('fAmb').disabled = !fUI || program === 'M';
+  $('fDV').textContent = (+$('fDist').value).toFixed(1) + ' m';
+  $('fAV').textContent = (+$('fAmb').value).toFixed(1) + ' EV';
+  $('fPL').textContent = F.ttl ? 'Teho (TTL valitsee)' : 'Teho';
+  $('fPV').textContent = fUI ? powLabel(F.P) : (F.ttl ? 'TTL' : powLabel(Math.pow(2, -(+$('fPow').value))));
+
+  $('fV').textContent = focal + ' mm';
+  $('apV').textContent = 'f/' + ap;
+  $('shV').textContent = '1/' + sh;
+  $('isoV').textContent = iso;
+  $('wbV').textContent = wb + ' K';
+  $('apL').textContent = program === 'auto' ? 'Aukko (auto)' : 'Aukko';
+  $('shL').textContent = (program !== 'M' || video) ? 'Suljinaika (auto)' : 'Suljinaika';
+  $('isoL').textContent = program !== 'M' ? 'ISO (auto)' : 'ISO';
+  $('wbL').textContent = program === 'auto' ? 'Valkotasapaino (auto)' : 'Valkotasapaino';
+
+  const pl = program === 'auto' ? 'AUTO' : program;
+  $('hMode').textContent = (video ? 'VIDEO' : 'FOTO') + ' · ' + pl;
+  $('hLens').textContent = focal + ' mm' + (L.zoom ? ' zoom' : ' kiinteä');
+  $('hSh').textContent = '1/' + sh;
+  $('hAp').textContent = 'F' + ap;
+  $('hIso').textContent = 'ISO ' + iso;
+  $('hWb').textContent = wb + 'K';
+  $('hSh').className = (program !== 'M' || video) ? 'autoval' : '';
+  $('hIso').className = program !== 'M' ? 'autoval' : '';
+  $('hAp').className = program === 'auto' ? 'autoval' : '';
+  updateRec();
+
+  const b = F.bSubj;
+  const bright = v => Math.max(0.2, Math.min(2.2, Math.pow(v, 0.55)));
+  const shownBg = bright(F.bBg);
+  $('scene').style.filter = 'brightness(' + shownBg.toFixed(2) + ')';
+  $('fg').style.filter = 'brightness(' + (bright(F.bSubj) / shownBg).toFixed(2) + ')';
+
+  const ev = Math.max(-3, Math.min(3, Math.log2(b)));
+  $('mark').style.left = ((ev + 3) / 6 * 100) + '%';
+
+  const d = (wb - F.kEff) / 3000;
+  const a = Math.min(0.5, Math.abs(d) * 0.6);
+  $('tint').style.background = d > 0 ? 'rgba(255,150,40,' + a.toFixed(2) + ')' : 'rgba(60,120,255,' + a.toFixed(2) + ')';
+  const colorOk = Math.abs(d) < 0.15;
+
+  const s = 1 + (focal - 28) * 0.022;
+  $('world').style.transform = 'scale(' + s.toFixed(2) + ')';
+
+  const blurPx = (focal / 35) * 12 / ap;
+  $('bg').style.filter = 'blur(' + blurPx.toFixed(1) + 'px)';
+
+  const mo = (!video && sh < 125 ? (125 - sh) / 20 : 0) * (1 - F.share);
+  $('subject').style.filter = 'blur(' + mo.toFixed(1) + 'px)';
+
+  const plate = $('plate');
+  if (F.on) {
+    const dx = F.dir === 'left' ? 36 : F.dir === 'right' ? -36 : 0;
+    const dy = F.dir === 'back' ? 20 : F.dir === 'front' ? 4 : 8;
+    const bl = 2 + F.soft * 26;
+    const op = Math.min(0.7, F.share * (0.35 + 0.45 * (1 - F.soft)));
+    plate.style.boxShadow = dx + 'px ' + (6 + dy) + 'px ' + bl.toFixed(0) + 'px rgba(0,0,0,' + op.toFixed(2) + ')';
+  } else { plate.style.boxShadow = ''; }
+  const hlop = Math.min(0.85, F.share * (1 - F.soft * 0.65) * 1.2);
+  const shop = F.share * (0.55 - F.soft * 0.3);
+  const posn = { front: '50% 30%', left: '28% 38%', right: '72% 38%', back: '50% 50%' }[F.dir];
+  const rgb = a => 'rgba(255,255,255,' + a.toFixed(2) + ')';
+  $('hl').style.background = !F.on ? 'none' : F.dir === 'back'
+    ? 'radial-gradient(circle, transparent 55%, ' + rgb(hlop) + ' 70%, transparent 76%)'
+    : 'radial-gradient(circle at ' + posn + ', ' + rgb(hlop) + ' 0%, rgba(255,255,255,0) ' + (25 + F.soft * 40).toFixed(0) + '%)';
+  const dk = 'rgba(0,0,0,' + Math.max(0, shop).toFixed(2) + ')';
+  $('shade').style.background = !F.on ? 'none' : F.dir === 'left' ? 'linear-gradient(90deg, transparent 35%, ' + dk + ')'
+    : F.dir === 'right' ? 'linear-gradient(270deg, transparent 35%, ' + dk + ')' : 'none';
+  $('band').style.display = F.band > 0 ? 'block' : 'none';
+  $('band').style.height = (F.band * 100).toFixed(0) + '%';
+
+  const grainAmt = Math.min(1, Math.max(0, (Math.log2(iso / 100) - 2) / 4));
+  drawNoise(grainAmt);
+
+  const expoOk = b >= 0.5 && b <= 2;
+  const tips = [];
+  if (program === 'auto') tips.push('AUTO: sovellus valitsee aukon, suljinajan, ISOn ja värit. Kokeile A-tilaa, kun haluat itse päättää taustan sumeuden.');
+  if (program === 'A') tips.push('A-tila: sinä valitset aukon, sovellus valitsee suljinajan ja ISOn (yläraja 6400), kuten oikea kamera.');
+  tips.push(expoOk ? 'Valotus on hyvä.' : b < 0.5 ? 'Kuva on tumma: avaa aukkoa tai lisää valoa.' : 'Kuva on liian vaalea: pienennä aukkoa tai käytä nopeampaa suljinaikaa.');
+  if (limited === 'iso' || limited === 'slow') tips.push('ISO nousi rajalle 6400. Jos kuva on silti tumma, avaa aukkoa tai lisää valoa.');
+  if (mo > 0) tips.push('Suljinaika on hidas ja pizza sumenee. Käytä vähintään 1/125.');
+  if (iso >= 3200) tips.push('Korkea ISO tuo kohinaa. A7C II kestää sitä hyvin, mutta valoa kannattaa lisätä.');
+  if (!colorOk) tips.push(d > 0 ? 'Värit ovat liian lämpimiä: laske Kelvin-arvoa.' : 'Värit ovat liian kylmiä: nosta Kelvin-arvoa.');
+  if (blurPx > 4) tips.push('Tausta sumenee paljon. Hyvä pizzan lähikuvaan.');
+  if (L.zoom && ap > 4.5) tips.push('Kit-objektiivin aukko on pieni, joten hämärässä ISO nousee korkeaksi.');
+  if (F.on) {
+    tips.push('Salama antaa ' + Math.round(F.share * 100) + ' % kohteen valosta (' + SB[$('fSb').value].n + ', ' + F.dist.toFixed(1) + ' m, ' + DIRN[F.dir] + ', teho ' + powLabel(F.P) + ').');
+    if (F.bBg < b / 1.8) tips.push('Tausta on selvästi kohdetta tummempi, koska salama ei yllä sinne. Tämä erottaa kohteen taustasta.');
+    tips.push(F.soft < 0.3 ? 'Valo on kovaa: varjojen reunat ovat teräviä ja kiiltävät kohdat heijastavat. Isompi softbox tai lyhyempi etäisyys pehmentää.' : 'Valo on pehmeää: varjojen reunat sulavat ja heijastukset jäävät pieniksi.');
+    if (F.syncBad) tips.push('Suljinaika on yli 1/160 ja HSS on pois, joten kuvaan tulee musta raita. Laita HSS päälle tai hidasta suljinta.');
+    if (F.cap) tips.push('Salama on täydellä teholla eikä riitä. Tuo salama lähemmäs, nosta ISOa tai avaa aukkoa.');
+    if (F.ttl && F.P === 0) tips.push('TTL ei anna salamaa, koska ympäristövalo riittää. Tummenna taustaa, niin salama alkaa täyttää.');
+    if (L.zoom && ap > 3.5) tips.push('Aukko f/' + ap + ' vaatii ' + Math.pow(ap / 1.8, 2).toFixed(1) + ' kertaa enemmän salamatehoa kuin f/1.8.');
+    if (F.dir === 'back') tips.push('Takaa tuleva valo luo kirkkaan reunan, mutta kohteen etupuoli jää tummaksi. Käytä heijastinta tai toista salamaa.');
+    if (F.share > 0.5 && Math.abs(wb - 5600) > 1500) tips.push('Salaman väri on noin 5600 K. Valkotasapaino ' + wb + ' K antaa kohteelle värivirheen.');
+  } else if (!video) {
+    tips.push('Kokeile salamaa: laita Salama päälle alapaneelista ja vertaa varjoja, taustaa ja sävyjä.');
+  }
+  if (video) tips.push('Videossa suljinaika on 1/50 ja kuvataajuus 25 kuvaa sekunnissa.');
+  $('tips').innerHTML = tips.map(t => '<div class="tip">' + t + '</div>').join('');
+
+  renderLensTbl(F, iso, sh);
+  state = { flash: F.on, share: F.share, soft: F.soft, sbSize: F.sb.size, hss: $('fHss').checked, syncBad: F.syncBad, bBg: F.bBg, dir: F.dir, lens: lensKey, expoOk: expoOk, mo: mo, colorOk: colorOk, blurPx: blurPx, focal: focal, ap: ap, sh: sh, iso: iso, wb: wb, b: b, mode: mode, program: program };
+  renderTask();
+}
+
+function taskItems() {
+  return task < 0 ? null : tasks[task].items(state);
+}
+
+function renderTask() {
+  const out = $('taskOut');
+  if (task < 0) return;
+  const items = taskItems();
+  const done = items.every(i => i[1]);
+  out.innerHTML = '<div><small>' + tasks[task].hint + '</small></div>' +
+    items.map(i => '<div class="' + (i[1] ? 'ok' : 'no') + '">' + (i[1] ? '✓ ' : '✗ ') + i[0] + '</div>').join('') +
+    (done ? '<div class="ok"><b>Valmis! Ota kuva laukaisimella.</b></div>' : '');
+}
+
+function selectTask() {
+  task = +$('taskSel').value;
+  if (task >= 0) {
+    $('light').value = tasks[task].light;
+    setMode('photo');
+  } else {
+    $('taskOut').innerHTML = '<small>Valitse harjoitus, niin näet mitä pitää saada kuntoon. Ota sitten kuva punaisella laukaisimella.</small>';
+  }
+  update();
+}
+
+function analyze(s) {
+  return [
+    ['Valotus: ' + (s.expoOk ? 'hyvä' : s.b < 0.5 ? 'liian tumma' : 'liian vaalea'), s.expoOk],
+    ['Liikesumu: ' + (s.mo > 0 ? 'näkyy' : 'ei'), s.mo === 0],
+    ['Värit: ' + (s.colorOk ? 'neutraalit' : 'pielessä'), s.colorOk],
+    ['Kohina: ' + (s.iso >= 3200 ? 'näkyy' : s.iso >= 1600 ? 'vähän' : 'ei'), s.iso < 3200]
+  ].concat(s.flash ? [['Salaman osuus: ' + Math.round(s.share * 100) + ' %', true], ['Synkronointi: ' + (s.syncBad ? 'musta raita' : 'ok'), !s.syncBad]] : []);
+}
+
+function shutterPress() {
+  if (mode === 'video') { toggleRec(); return; }
+  const f = $('flash');
+  f.classList.add('go');
+  setTimeout(() => f.classList.remove('go'), 60);
+  const s = Object.assign({}, state);
+  const vf = $('vf');
+  const w = vf.clientWidth, h = vf.clientHeight;
+  const sc = $('scene').cloneNode(true);
+  const sub = sc.querySelector('.subject');
+  if (sub) sub.style.animation = 'none';
+  sc.removeAttribute('id');
+  sc.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
+  const tn = document.createElement('div');
+  tn.className = 'tint';
+  tn.style.background = $('tint').style.background;
+  const nz = document.createElement('img');
+  nz.className = 'noise';
+  try { nz.src = $('noise').toDataURL(); } catch (e) {}
+  const inner = sc.outerHTML + tn.outerHTML + nz.outerHTML;
+  const an = analyze(s);
+  const issues = an.filter(x => !x[1]).map(x => x[0].split(':')[0].toLowerCase());
+  const ti = taskItems();
+  shots.unshift({
+    text: (program === 'auto' ? 'AUTO' : program) + ': ' + s.focal + ' mm, f/' + s.ap + ', 1/' + s.sh + ', ISO ' + s.iso + ', ' + s.wb + ' K' + (s.flash ? ', V1 ' + SB[$('fSb').value].n + ' ' + (+$('fDist').value).toFixed(1) + ' m' : ''),
+    ok: issues.length === 0,
+    note: issues.length ? 'Huomio: ' + issues.join(', ') : 'onnistunut kuva',
+    snap: { w: w, h: h, inner: inner },
+    analysis: an,
+    taskName: task >= 0 ? $('taskSel').options[task + 1].text : '',
+    taskItems: ti,
+    auto: program !== 'M'
+  });
+  shots = shots.slice(0, 8);
+  renderShots();
+  openViewer(0);
+}
+
+function snapHtml(snap, tw) {
+  const k = tw / snap.w;
+  return '<div class="snapbox" style="width:' + tw + 'px;height:' + (snap.h * k).toFixed(0) + 'px">' +
+    '<div class="snapin" style="width:' + snap.w + 'px;height:' + snap.h + 'px;transform:scale(' + k.toFixed(4) + ')">' + snap.inner + '</div></div>';
+}
+
+function renderShots() {
+  const box = $('shots');
+  if (!shots.length) { box.innerHTML = '<small>Paina punaista laukaisinta, niin kuva avautuu isona ja tallentuu tähän.</small>'; return; }
+  const tw = Math.floor(($('shots').clientWidth - 10) / 2 - 12);
+  box.innerHTML = '<div class="grid">' + shots.map((x, i) =>
+    '<div class="shotcard" onclick="openViewer(' + i + ')">' + snapHtml(x.snap, tw) +
+    '<div style="margin-top:6px"><span class="dot" style="background:' + (x.ok ? '#3dff7a' : '#ff4b4b') + '"></span> ' + x.note + '<br><small>' + x.text + '</small></div></div>'
+  ).join('') + '</div>';
+}
+
+function openViewer(i) {
+  const x = shots[i];
+  if (!x) return;
+  const tw = Math.min(520, window.innerWidth - 24);
+  let html = snapHtml(x.snap, tw);
+  html += '<div style="margin-top:10px"><b>' + x.text + '</b></div>';
+  if (x.auto) html += '<div><small>Sovellus valitsi automaattisesti suljinajan ja ISOn' + (x.text.indexOf('AUTO') === 0 ? ', aukon ja värit' : '') + '.</small></div>';
+  html += '<div style="margin-top:8px"><b>Kuvan tulos</b></div>';
+  html += x.analysis.map(a => '<div class="' + (a[1] ? 'ok' : 'no') + '">' + (a[1] ? '✓ ' : '✗ ') + a[0] + '</div>').join('');
+  if (x.taskItems) {
+    const done = x.taskItems.every(t => t[1]);
+    html += '<div style="margin-top:10px"><b>Harjoitus: ' + x.taskName + '</b></div>';
+    html += x.taskItems.map(a => '<div class="' + (a[1] ? 'ok' : 'no') + '">' + (a[1] ? '✓ ' : '✗ ') + a[0] + '</div>').join('');
+    html += done ? '<div class="ok"><b>Harjoitus läpi!</b></div>' : '<div class="no">Vielä ei läpi. Säädä asetuksia ja ota uusi kuva.</div>';
+  }
+  html += '<button class="close" onclick="closeViewer()">Sulje</button>';
+  $('vbody').innerHTML = html;
+  $('viewer').classList.add('open');
+  $('viewer').scrollTop = 0;
+}
+
+function closeViewer() { $('viewer').classList.remove('open'); }
+function clearShots() { shots = []; renderShots(); }
+
+function preset(name) {
+  const p = {
+    pizza:    { lens: 'p35', ap: 1, sh: 1, iso: 4, wb: 3200, light: 0, mode: 'photo', prog: 'A' },
+    family:   { lens: 'kit', focal: 40, ap: 4, sh: 2, iso: 3, wb: 6000, light: 1, mode: 'photo', prog: 'A' },
+    portrait: { lens: 'p85', ap: 0, sh: 3, iso: 0, wb: 5500, light: 1, mode: 'photo', prog: 'A' },
+    ad:       { lens: 'p35', ap: 2, sh: 1, iso: 5, wb: 3200, light: 0, mode: 'video', prog: 'A' },
+    v1:       { lens: 'p85', ap: 0, sh: 3, iso: 0, wb: 5500, light: 2, mode: 'photo', prog: 'A', fl: { on: true, sb: 'kx65', dir: 'left', dist: 1.5, mode: 'ttl', hss: true, amb: -1.5 } }
+  }[name];
+  if (p.focal) $('focal').value = p.focal;
+  lensKey = p.lens;
+  document.querySelectorAll('#lensBtns button').forEach(b => b.classList.toggle('on', b.dataset.l === p.lens));
+  $('ap').value = p.ap;
+  $('sh').value = p.sh;
+  $('iso').value = p.iso;
+  $('wb').value = p.wb;
+  $('light').value = p.light;
+  program = p.prog;
+  document.querySelectorAll('#progBtns button').forEach(b => b.classList.toggle('on', b.dataset.p === p.prog));
+  const fl = p.fl || { on: false, sb: 'kx65', dir: 'left', dist: 1.5, mode: 'ttl', hss: false, amb: -1.5 };
+  $('fOn').checked = fl.on; $('fSb').value = fl.sb; $('fDir').value = fl.dir; $('fDist').value = fl.dist;
+  $('fMode').value = fl.mode; $('fHss').checked = fl.hss; $('fAmb').value = fl.amb;
+  setMode(p.mode);
+}
+
+document.querySelectorAll('#lensBtns button').forEach(b => b.addEventListener('click', () => setLens(b.dataset.l)));
+document.querySelectorAll('#progBtns button').forEach(b => b.addEventListener('click', () => setProgram(b.dataset.p)));
+$('mPhoto').addEventListener('click', () => setMode('photo'));
+$('mVideo').addEventListener('click', () => setMode('video'));
+$('shutter').addEventListener('click', shutterPress);
+$('taskSel').addEventListener('change', selectTask);
+['focal', 'ap', 'sh', 'iso', 'wb', 'light', 'minSh', 'fOn', 'fSb', 'fDir', 'fDist', 'fMode', 'fPow', 'fAmb', 'fHss'].forEach(id => $(id).addEventListener(id === 'fOn' || id === 'fHss' || id === 'fSb' || id === 'fDir' || id === 'fMode' ? 'change' : 'input', update));
+window.addEventListener('resize', update);
+
+let planDone = {};
+try { planDone = JSON.parse(localStorage.getItem('kameraPlan') || '{}'); } catch (e) {}
+document.querySelectorAll('.plan input[type=checkbox]').forEach(cb => {
+  cb.checked = !!planDone[cb.dataset.d];
+  cb.addEventListener('change', () => {
+    planDone[cb.dataset.d] = cb.checked;
+    try { localStorage.setItem('kameraPlan', JSON.stringify(planDone)); } catch (e) {}
+  });
+});
+
+update();
+</script>
