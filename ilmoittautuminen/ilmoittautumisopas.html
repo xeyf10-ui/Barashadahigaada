@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ilmoittautuminen 1. luokalle – opas</title>
+<style>
+  :root{--bg:#f4f7fb;--card:#fff;--ink:#1d2733;--mut:#5b6877;--acc:#1b6ec2;--ok:#1f8a4c;--line:#dde4ec}
+  *{box-sizing:border-box}
+  body{margin:0;font:17px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+  header{background:var(--acc);color:#fff;padding:28px 20px 24px;text-align:center}
+  header h1{margin:0 0 6px;font-size:1.6rem}
+  header p{margin:0;opacity:.92}
+  main{max-width:720px;margin:0 auto;padding:18px 16px 60px}
+  .info{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 18px}
+  .info div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+  .info b{display:block;font-size:.8rem;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+  #count{font-weight:600}
+  .bar{height:10px;background:var(--line);border-radius:6px;overflow:hidden;margin:6px 0 20px}
+  .bar i{display:block;height:100%;width:0;background:var(--ok);transition:width .3s}
+  .step{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:0 0 14px}
+  .step h2{margin:0 0 8px;font-size:1.15rem;display:flex;gap:10px;align-items:center}
+  .step h2 span{flex:none;width:30px;height:30px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-size:.95rem}
+  .step.done h2 span{background:var(--ok)}
+  .step ul{margin:6px 0 10px;padding-left:0;list-style:none}
+  .step li{margin:6px 0}
+  label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+  input[type=checkbox]{width:22px;height:22px;margin-top:2px;flex:none;accent-color:var(--ok)}
+  a{color:var(--acc)}
+  .note{background:#fff7e0;border:1px solid #f0dc9b;border-radius:10px;padding:10px 12px;font-size:.95rem;margin-top:8px}
+  .btn{display:inline-block;background:var(--acc);color:#fff;text-decoration:none;padding:10px 16px;border-radius:10px;font-weight:600;margin-top:4px}
+  button.reset{background:none;border:0;color:var(--mut);text-decoration:underline;cursor:pointer;font:inherit;margin-top:10px}
+  table{width:100%;border-collapse:collapse;margin-top:6px}
+  td{padding:8px 4px;border-top:1px solid var(--line)}
+  td:first-child{font-weight:600;white-space:nowrap;padding-right:12px}
+  @media(max-width:520px){.info{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Ilmoittautuminen 1. luokalle</h1>
+  <p>Perusopetus alkaa elokuussa 2027 · Hämeenlinna</p>
+</header>
+<main>
+  <div class="info">
+    <div><b>Ilmoittautumisaika Wilmassa</b>17.12.2026 – 10.1.2027</div>
+    <div><b>Tilanne</b><span id="count"></span></div>
+  </div>
+
+  <div class="bar" aria-hidden="true"><i id="bar"></i></div>
+
+  <section class="step" data-step>
+    <h2><span>1</span>Ennen ilmoittautumista</h2>
+    <ul>
+      <li><label><input type="checkbox"> Avaa Wilma verkkoselaimella (ei mobiilisovelluksella): <a href="https://hameenlinna.inschool.fi" target="_blank" rel="noopener">hameenlinna.inschool.fi</a></label></li>
+      <li><label><input type="checkbox"> Luo Wilma-tunnus tai liitä lapsi olemassa olevaan Wilma-tunnukseesi</label></li>
+      <li><label><input type="checkbox"> Valmistele pankkitunnus tai mobiilivarmenne tunnistautumista varten</label></li>
+    </ul>
+    <div class="note">Wilma-tunnuksen luominen ja lomakkeen täyttäminen onnistuvat vain verkkoselaimella, eivät mobiilisovelluksessa.</div>
+    <a class="btn" href="https://hameenlinna.inschool.fi" target="_blank" rel="noopener">Avaa Wilma</a>
+  </section>
+
+  <section class="step" data-step>
+    <h2><span>2</span>Avaa lomake</h2>
+    <ul>
+      <li><label><input type="checkbox"> Kirjaudu Wilmaan</label></li>
+      <li><label><input type="checkbox"> Mene Wilman <b>Lomakkeet</b>-osioon</label></li>
+      <li><label><input type="checkbox"> Valitse lomake <b>Kouluun ilmoittautuminen</b></label></li>
+    </ul>
+  </section>
+
+  <section class="step" data-step>
+    <h2><span>3</span>Tarkista tiedot lomakkeella</h2>
+    <ul>
+      <li><label><input type="checkbox"> Oppilaan nimi- ja yhteystiedot</label></li>
+      <li><label><input type="checkbox"> Huoltajien ja lähiomaisten tiedot</label></li>
+      <li><label><input type="checkbox"> Opetuksen järjestämisen kannalta tarvittavat tiedot</label></li>
+      <li><label><input type="checkbox"> Uskonto- tai katsomusainevalinta</label></li>
+    </ul>
+  </section>
+
+  <section class="step" data-step>
+    <h2><span>4</span>Lähikoulu ja toive toisesta koulusta</h2>
+    <ul>
+      <li><label><input type="checkbox"> Katso lapselle suunniteltu lähikoulu</label></li>
+      <li><label><input type="checkbox"> Halutessasi esitä toive toisesta koulusta</label></li>
+    </ul>
+    <div class="note">Toive ei ole hakemus toissijaiseen kouluun. Se pyritään huomioimaan mahdollisuuksien mukaan.</div>
+  </section>
+
+  <section class="step" data-step>
+    <h2><span>5</span>Lähetä lomake ajoissa</h2>
+    <ul>
+      <li><label><input type="checkbox"> Lomake lähetetty ennen 10.1.2027 päättyvää ilmoittautumisaikaa</label></li>
+    </ul>
+  </section>
+
+  <section class="step" data-step>
+    <h2><span>6</span>Aamu- ja iltapäivätoiminta (vapaaehtoinen)</h2>
+    <ul>
+      <li><label><input type="checkbox"> Hae toimintaan 17.12.2026 – 28.2.2027 välisenä aikana</label></li>
+      <li><label><input type="checkbox"> Merkitse hakemukselle oppilaan lähikoulu (koulu, joka lomakkeella osoitettiin oppilaalle)</label></li>
+      <li><label><input type="checkbox"> Jos esitit toiveen toisesta koulusta, kirjaa se lisätietokenttään</label></li>
+    </ul>
+    <div class="note">Toiminta on maksullista ja järjestetään koululla klo 7–17 ennen ja jälkeen koulupäivän. Myönnetyn paikan voi perua maksutta 31.7.2027 mennessä.</div>
+    <a class="btn" href="https://www.hameenlinna.fi/arjen-palvelut/perusopetus-ja-koulutus/koulupaiva-ja-kaytannonasiat/aamu-ja-iltapaivatoiminta/" target="_blank" rel="noopener">Hakemus ja lisätiedot</a>
+  </section>
+
+  <section class="step" data-step>
+    <h2><span>7</span>Ilmoittautumisen jälkeen</h2>
+    <ul>
+      <li><label><input type="checkbox"> Odota päätös koulupaikasta (julkaistaan Wilmassa tai lähetetään kirjeitse)</label></li>
+      <li><label><input type="checkbox"> Tarvittaessa hae koulukuljetusta Wilmassa koulupaikan vahvistumisen jälkeen</label></li>
+    </ul>
+    <div class="note">Koulukuljetus myönnetään automaattisesti, jos koulumatka on yli 3 km. Jos koulumatka on vaarallinen tai kuljetukselle on muu perusteltu syy, sitä voi hakea.</div>
+  </section>
+
+  <section class="step">
+    <h2 style="margin-bottom:4px">Tärkeät päivämäärät</h2>
+    <table>
+      <tr><td>17.12.2026</td><td>Ilmoittautuminen ja aamu- ja iltapäivätoiminnan haku alkavat</td></tr>
+      <tr><td>10.1.2027</td><td>Ilmoittautuminen päättyy</td></tr>
+      <tr><td>28.2.2027</td><td>Aamu- ja iltapäivätoiminnan hakuaika päättyy</td></tr>
+      <tr><td>19.3.2027</td><td>Koulupaikkapäätökset alkaen</td></tr>
+      <tr><td>31.7.2027</td><td>Toimintapaikan maksuton peruutus viimeistään</td></tr>
+      <tr><td>11.8.2027</td><td>Lukuvuosi 2027–2028 alkaa</td></tr>
+    </table>
+  </section>
+
+  <section class="step">
+    <h2 style="margin-bottom:4px">Kysyttävää?</h2>
+    <p style="margin:6px 0 0">Kouluun ilmoittautumiseen liittyvissä kysymyksissä: <a href="mailto:perusopetus@hameenlinna.fi">perusopetus@hameenlinna.fi</a></p>
+  </section>
+
+  <button class="reset" id="reset" type="button">Nollaa rastit</button>
+</main>
+
+<script>
+(function(){
+  var KEY="ilmo-opas-v1",boxes=[].slice.call(document.querySelectorAll("input[type=checkbox]"));
+  var saved=[];try{saved=JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){}
+  boxes.forEach(function(b,i){b.checked=!!saved[i];b.addEventListener("change",update)});
+  function update(){
+    var n=boxes.filter(function(b){return b.checked}).length;
+    document.getElementById("bar").style.width=(n/boxes.length*100)+"%";
+    document.querySelectorAll("[data-step]").forEach(function(s){
+      var c=[].slice.call(s.querySelectorAll("input"));
+      s.classList.toggle("done",c.every(function(x){return x.checked}));
+    });
+    try{localStorage.setItem(KEY,JSON.stringify(boxes.map(function(b){return b.checked})))}catch(e){}
+    var t=new Date(),open=new Date(2026,11,17),end=new Date(2027,0,10,23,59,59),el=document.getElementById("count");
+    var d=Math.ceil((end-t)/864e5);
+    el.textContent=(t<open?"Aukeaa "+Math.ceil((open-t)/864e5)+" pv:n päästä":t<=end?d+" pv jäljellä":"Aika päättynyt")+" · "+n+"/"+boxes.length+" tehty";
+  }
+  document.getElementById("reset").onclick=function(){boxes.forEach(function(b){b.checked=false});update()};
+  update();
+})();
+</script>
+</body>
+</html>
