@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" font-family="Arial, sans-serif">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7ec8f0"/><stop offset="1" stop-color="#fde9c4"/></linearGradient>
+    <linearGradient id="mah" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5a0f14"/><stop offset=".5" stop-color="#8a2430"/><stop offset="1" stop-color="#5a0f14"/></linearGradient>
+  </defs>
+  <rect width="1200" height="760" fill="#f6f1e7"/>
+  <text x="600" y="40" text-anchor="middle" font-size="28" font-weight="bold" fill="#333">Uusi koti – Somalia (Hargeisa / Muqdisho tyyli)</text>
+
+  <!-- HOUSE SCENE -->
+  <rect x="20" y="60" width="740" height="680" rx="14" fill="url(#sky)"/>
+  <circle cx="660" cy="130" r="45" fill="#ffd966"/>
+  <!-- house -->
+  <rect x="120" y="230" width="540" height="340" fill="#f3e3c3"/>
+  <rect x="110" y="215" width="560" height="25" fill="#d9c49a"/>
+  <!-- roof parapet -->
+  <rect x="120" y="200" width="540" height="18" fill="#c8a96a"/>
+  <!-- windows -->
+  <g fill="#9fd3ee" stroke="#2f4a63" stroke-width="6">
+    <rect x="160" y="290" width="110" height="130"/><rect x="510" y="290" width="110" height="130"/>
+  </g>
+  <g stroke="#2f4a63" stroke-width="4"><line x1="215" y1="290" x2="215" y2="420"/><line x1="565" y1="290" x2="565" y2="420"/></g>
+  <!-- main entrance door mahogany double -->
+  <rect x="320" y="290" width="140" height="280" fill="#3b0a0e"/>
+  <rect x="326" y="296" width="62" height="274" fill="url(#mah)"/>
+  <rect x="392" y="296" width="62" height="274" fill="url(#mah)"/>
+  <path d="M326 335 A31 31 0 0 1 388 335 Z" fill="#c98a7a" opacity=".6"/>
+  <g fill="none" stroke="#2b0508" stroke-width="3">
+    <rect x="334" y="350" width="46" height="60"/><rect x="334" y="425" width="46" height="25"/><rect x="334" y="465" width="46" height="90"/>
+    <rect x="400" y="350" width="46" height="60"/><rect x="400" y="425" width="46" height="25"/><rect x="400" y="465" width="46" height="90"/>
+  </g>
+  <rect x="384" y="430" width="5" height="46" fill="#d9b44a"/>
+  <!-- courtyard + gate -->
+  <rect x="20" y="570" width="740" height="170" fill="#cdbfa5"/>
+  <g>
+    <rect x="30" y="500" width="330" height="240" fill="#2f5d8a" stroke="#1b3a5a" stroke-width="5"/>
+    <rect x="46" y="520" width="140" height="200" fill="#f4eed8" stroke="#1b3a5a" stroke-width="3"/>
+    <rect x="204" y="520" width="140" height="200" fill="#f4eed8" stroke="#1b3a5a" stroke-width="3"/>
+    <g stroke="#cfc6a4" stroke-width="2"><path d="M46 540h140M46 560h140M46 580h140M46 600h140M46 620h140M46 640h140M46 660h140M46 680h140M46 700h140M204 540h140M204 560h140M204 580h140M204 600h140M204 620h140M204 640h140M204 660h140M204 680h140M204 700h140"/></g>
+    <g fill="#d9b44a"><circle cx="190" cy="540" r="4"/><circle cx="190" cy="600" r="4"/><circle cx="190" cy="660" r="4"/><circle cx="200" cy="570" r="4"/><circle cx="200" cy="630" r="4"/><circle cx="36" cy="560" r="4"/></g>
+    <rect x="165" y="505" width="40" height="12" fill="#d9b44a"/>
+  </g>
+  <!-- wall right -->
+  <rect x="360" y="520" width="400" height="220" fill="#e8d9b8"/>
+  <rect x="360" y="520" width="400" height="12" fill="#c8a96a"/>
+  <!-- trees -->
+  <rect x="685" y="440" width="14" height="100" fill="#6b4a2b"/><circle cx="692" cy="420" r="45" fill="#4f8a3c"/>
+
+  <!-- INTERIOR -->
+  <rect x="780" y="60" width="400" height="680" rx="14" fill="#f2ead8" stroke="#bbb"/>
+  <text x="980" y="95" text-anchor="middle" font-size="20" font-weight="bold" fill="#333">Sisäovet (huoneet)</text>
+  <rect x="800" y="110" width="360" height="600" fill="#efe9dc"/>
+  <rect x="860" y="150" width="240" height="500" fill="#4a2a18" stroke="#2c180d" stroke-width="10"/>
+  <rect x="888" y="190" width="130" height="380" fill="none" stroke="#2c180d" stroke-width="3"/>
+  <!-- hexagons -->
+  <g fill="none" stroke="#2c180d" stroke-width="2">
+    <polygon points="930,215 950,226 950,248 930,259 910,248 910,226"/>
+    <polygon points="970,238 990,249 990,271 970,282 950,271 950,249"/>
+    <polygon points="930,259 950,270 950,292 930,303 910,292 910,270"/>
+    <polygon points="970,282 990,293 990,315 970,326 950,315 950,293"/>
+    <polygon points="930,303 950,314 950,336 930,347 910,336 910,314"/>
+    <polygon points="970,326 990,337 990,359 970,370 950,359 950,337"/>
+    <polygon points="930,347 950,358 950,380 930,391 910,380 910,358"/>
+  </g>
+  <rect x="1062" y="400" width="14" height="50" rx="3" fill="#c9ccd0"/><rect x="1040" y="408" width="30" height="7" fill="#c9ccd0"/>
+  <rect x="800" y="650" width="360" height="60" fill="#e4e0d8"/>
+  <text x="980" y="690" text-anchor="middle" font-size="16" fill="#555">Pähkinä-ruskea, kuusikulmio-kuvio</text>
+
+  <!-- legend -->
+  <text x="40" y="60" font-size="1" fill="none">.</text>
+  <rect x="20" y="745" width="1160" height="1" fill="none"/>
+</svg>
