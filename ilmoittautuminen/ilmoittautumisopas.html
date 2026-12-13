@@ -47,6 +47,7 @@
     <div><b>Tilanne</b><span id="count"></span></div>
   </div>
 
+  <div id="status" class="note" style="margin:0 0 14px"></div>
   <div class="bar" aria-hidden="true"><i id="bar"></i></div>
 
   <section class="step" data-step>
@@ -152,6 +153,8 @@
     var d=Math.ceil((end-t)/864e5);
     el.textContent=(t<open?"Aukeaa "+Math.ceil((open-t)/864e5)+" pv:n päästä":t<=end?d+" pv jäljellä":"Aika päättynyt")+" · "+n+"/"+boxes.length+" tehty";
   }
+  var st=document.getElementById("status"),now=new Date();
+  st.textContent=now<new Date(2026,11,17)?"Ilmoittautuminen ei ole vielä auki: Wilma aukeaa 17.12.2026. Voit käydä vaiheet läpi ja valmistautua jo nyt.":now<=new Date(2027,0,10,23,59,59)?"Ilmoittautuminen on auki 10.1.2027 asti.":"Ilmoittautumisaika on päättynyt. Kysy lisätietoja: perusopetus@hameenlinna.fi";
   document.getElementById("reset").onclick=function(){boxes.forEach(function(b){b.checked=false});update()};
   update();
 })();
