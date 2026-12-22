@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lääkehoidon tenttiharjoittelu</title>
-<meta name="claude:search" content="Suomenkielinen harjoittelusovellus lääkehoidon tentteihin. Opiskelija vastaa monivalintoihin, oikein vai väärin -väitteisiin, muistikortteihin, parien yhdistelyyn, järjestystehtäviin ja lääkelaskuihin ja näkee heti, menikö vastaus oikein. Mukana ajastettu harjoitustentti ja virheiden kertaus. Aiheet näkyvät sinisenä dosettina. Medication exam practice quiz and flashcards.">
+<meta name="claude:search" content="Suomenkielinen harjoittelusovellus lääkehoidon tentteihin. Opiskelija vastaa monivalintoihin, oikein vai väärin -väitteisiin, potilastapauksiin, muistikortteihin, parien yhdistelyyn, järjestystehtäviin ja lääkelaskuihin ja näkee heti, menikö vastaus oikein. Mukana ajastettu harjoitustentti ja virheiden kertaus. Aiheet näkyvät sinisenä dosettina. Medication exam practice quiz and flashcards.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;800&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0b1030);--ink:light-dark(#10163a,#eef0ff);--soft:light-dark(#4a5075,#b3b9de);--line:light-dark(#c9cde4,#38407a);--card:light-dark(#f3f4fb,#161d4a);
@@ -43,7 +43,7 @@ button{cursor:pointer;border:0;background:none;text-align:start;min-height:44px;
 .seg{display:flex;flex-wrap:wrap;gap:4px;background:var(--card);border-radius:14px;padding:4px}
 .seg button{padding:8px 14px;border-radius:10px;font-weight:600;font-size:15px}
 .seg [aria-pressed=true]{background:var(--blue);color:#fff}
-.modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 .m{display:grid;grid-template-columns:44px 1fr;gap:4px 14px;align-content:start;background:var(--card);border-radius:16px;padding:16px}
 .m:hover{box-shadow:inset 0 0 0 2px var(--link)}
 .m svg{grid-row:span 2;width:44px}.m b{font-size:18px;line-height:1.2;font-weight:800}.m span{color:var(--soft);font-size:15px;line-height:1.35}
@@ -73,7 +73,7 @@ button{cursor:pointer;border:0;background:none;text-align:start;min-height:44px;
 .big{font-size:clamp(64px,14vw,112px);font-weight:800;line-height:1;letter-spacing:-.04em}
 .rv{display:grid;gap:12px;margin-top:20px}.rv>div{border-radius:14px;padding:14px 16px;background:var(--card)}.rv p+p{margin-top:4px}.rv .g{color:var(--ok);font-weight:600}.rv .r{color:var(--no);font-weight:600}
 dl{margin:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 40px}dl div{padding:14px 0;border-top:2px solid var(--line)}dt{font-weight:800;font-size:18px;line-height:1.25}dd{margin:4px 0 0}
-@media(max-width:900px){.modes{grid-template-columns:1fr 1fr}.dg{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:900px){.modes{grid-template-columns:1fr 1fr}.m:last-child{grid-column:1/-1}.dg{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:600px){.modes,dl{grid-template-columns:minmax(0,1fr)}.modes{gap:10px}.dg{grid-template-columns:1fr 1fr}.lid{min-height:84px}.lid:last-child{grid-column:span 2}.seg button{padding:8px 10px;font-size:14px}.dos{padding:8px}.nx .btn{flex:1}}
 @media(prefers-reduced-motion:no-preference){.bar i{transition:width .3s}.bad{animation:sh .3s}@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}}
 </style>
@@ -229,7 +229,133 @@ const MC=[
 ['muu','Mitä pregabaliini (Lyrica®) tekee kivun lievityksen lisäksi?',['Parantaa unta ja lievittää ahdistusta','Alentaa kuumetta','Vähentää tulehdusta','Laajentaa keuhkoputkia'],'Haittoja ovat esim. huimaus ja uneliaisuus.'],
 ['muu','Mikä vaikuttava aine on Emla®-voiteessa?',['Lidokaiini','Morfiini','Ibuprofeeni','Kortisoni'],'Lidokaiini on puudute. Sitä on myös Lidocain®- ja Xylocain®-valmisteissa.'],
 ['muu','Mitä etua on paikallisista kipulääkkeistä?',['Helppo käyttää, vähän sivuvaikutuksia','Ne hoitavat syöpäkivun','Ne vaikuttavat aina koko kehoon','Ne parantavat unta'],'Esim. Voltaren®- ja Mobilat®-geelit ja -voiteet.'],
-['muu','Mitä voi tapahtua, jos kipua hoidetaan huonosti? Valitse kaikki oikeat.',['Keskittyminen heikkenee','Unettomuus lisääntyy','Komplikaatiot lisääntyvät','Arjesta selviää helpommin'],'Myös sosiaalinen vuorovaikutus vaikeutuu.',3]
+['muu','Mitä voi tapahtua, jos kipua hoidetaan huonosti? Valitse kaikki oikeat.',['Keskittyminen heikkenee','Unettomuus lisääntyy','Komplikaatiot lisääntyvät','Arjesta selviää helpommin'],'Myös sosiaalinen vuorovaikutus vaikeutuu.',3],
+['kun','Mitä hoitaja tarkistaa lääkemääräyksestä? Valitse kaikki oikeat.',['Lääkkeen nimen ja vaikuttavan aineen','Lääkemuodon ja vahvuuden','Antokerrat ja antoajat','Lääkkeen hinnan'],'Hoitaja varmistaa aina, että lääkemääräys on oikein.',3],
+['kun','Mitä kontaminaatio tarkoittaa lääkehoidossa?',['Lääkkeeseen tai välineeseen pääsee mikrobeja','Lääke vapautuu hitaasti','Lääke vaihdetaan toiseen','Lääkkeen vahvuus kasvaa'],'Aseptinen työskentely estää kontaminaation.'],
+['kun','Mihin huhmaretta eli morttelia käytetään?',['Tabletin murskaamiseen','Tabletin puolittamiseen','Nesteen mittaamiseen','Käsien desinfektioon'],'Huhmare = mortteli = tabletinmurskain.'],
+['kun','Mitä atulat ovat?',['Pinsetit','Sakset','Käsineet','Lääkelusikka'],'Atuloilla voi ottaa tabletin ilman, että siihen koskee käsillä.'],
+['kun','Mihin ruiskussa ja neulassa ei saa koskea?',['Ruiskun liitoskohtaan ja neulaosaan','Ruiskun runkoon','Männän päähän','Pakkauksen ulkopintaan'],'Ruiskeiden kanssa aseptiikkaa noudatetaan tiukasti.'],
+
+['jak','Mihin lääkkeitä voidaan jakaa? Valitse kaikki oikeat.',['Dosettiin','Lääkelaseihin','Lääketarjottimelle','Hoitajan taskuun'],'Lääkkeet jaetaan asiakaskohtaisiin annoksiin.',3],
+['jak','Kuka tekee viimeisen tarkistuksen ennen kuin asiakas saa lääkkeen?',['Lääkkeen antaja','Apteekki','Asiakkaan omainen','Lääkäri'],'Antaja tarkistaa vielä, että lääke, määrä ja asiakas ovat oikeat.'],
+['jak','Mitä pitää varmistaa jakamisen lopuksi?',['Lääkkeitä jää seuraavalle jakokerralle','Kaikki pakkaukset ovat tyhjiä','Tarra on vielä kierrätettävässä pakkauksessa','Kaikki lasit ovat samanvärisiä'],'Jos lääke on loppumassa, uusi pitää tilata ajoissa.'],
+['jak','Mistä asiakas maksaa koneellisessa annosjakelussa?',['Jaetuista tableteista ja kapseleista sekä palvelusta','Aina koko lääkepakkauksista','Vain pusseista','Ei mistään'],'Apteekki päättää itse palvelun hinnan.'],
+['jak','Mitä lääkemuotoja jaetaan koneellisesti annospusseihin?',['Tabletteja ja kapseleita','Voiteita ja geelejä','Silmätippoja','Injektioita'],'Muut lääkemuodot pitää antaa erikseen.'],
+['jak','Kuka arvioi lääkehoidon koneellisessa annosjakelussa?',['Lääkäri ja farmaseutti','Vain lähihoitaja','Vain omainen','Kone tekee arvion'],'Arviointi parantaa potilasturvallisuutta.'],
+
+['suu','Mitkä ovat enteraalisia antotapoja? Valitse kaikki oikeat.',['Suun kautta nieltynä','Peräsuoleen','Ruokintaletkun kautta','Lihakseen'],'Injektio lihakseen on parenteraalinen.',3],
+['suu','Mihin antoreitti ja lääkemuoto vaikuttavat?',['Vaikutuksen alkamiseen, voimaan ja kestoon','Vain lääkkeen makuun','Vain lääkkeen hintaan','Vain pakkauksen kokoon'],'Esim. i.v. vaikuttaa nopeasti ja depottabletti hitaasti.'],
+['suu','Missä suurin osa nieltävästä tabletista imeytyy?',['Ohutsuolen alkuosassa','Suussa','Ruokatorvessa','Paksusuolen lopussa'],'Tavallinen tabletti sulaa mahalaukussa ja imeytyy pääosin ohutsuolesta.'],
+['suu','Kuinka nopeasti suun limakalvolta imeytyvä lääke alkaa vaikuttaa?',['Muutamassa minuutissa','Noin 3 tunnissa','Seuraavana päivänä','Viikon kuluttua'],'Lääke menee limakalvon läpi suoraan verenkiertoon.'],
+['suu','Mikä suspensio on?',['Kiinteän aineen ja nesteen sekoitus','Öljyn ja veden seos','Hidas tabletti','Kielen alle laitettava tabletti'],'Emulsio on öljyn ja veden seos.'],
+['suu','Miten purutabletti otetaan?',['Pureskellaan ja niellään','Niellään kokonaisena','Liuotetaan vesilasiin','Laitetaan peräsuoleen'],'Lääke imeytyy suusta, nielusta, mahasta ja ohutsuolesta.'],
+['suu','Mitä sana "prolongatum" lääkepakkauksessa tarkoittaa?',['Pitkitetty vaikutus','Nopea vaikutus','Laitetaan kielen alle','Liuotetaan veteen'],'Se on depotvalmiste: niele kokonaisena.'],
+['suu','Mitä i.o. tarkoittaa?',['Suuonteloon','Nenään','Laskimoon','Korvaan'],'i.o. = intraoraalisesti. i.n. = nenään.'],
+['suu','Mitä etua on oraaliliuoksesta?',['Helppo niellä ja imeytyy nopeammin','Vaikutus kestää 3 päivää','Sitä ei tarvitse mitata','Se vaikuttaa vain suussa'],'Oraaliliuos on suun kautta otettava neste.'],
+
+['per','Mikä antotapa on p.r.?',['Peräsuoleen','Suun kautta','Nenään','Lihakseen'],'p.r. = per rectum = rektaalisesti.'],
+['per','Millä peräpuikon voi liukastaa?',['Perusvoiteella','Käsidesillä','Hammastahnalla','Puuterilla'],'Myös peräaukko liukastetaan.'],
+['per','Mitä kerrot asiakkaalle ennen peräpuikon laittamista?',['Mikä lääke on ja miksi se annetaan','Mitä lääke maksaa','Kuka lääkkeen valmisti','Et kerro mitään'],'Asiakkaalla on oikeus saada tietoa.'],
+['per','Milloin potilaalle laitetaan PEG-letku?',['Kun hän ei pysty syömään suun kautta','Kun hänellä on kipua lihaksessa','Kun hän tarvitsee silmätippoja','Aina ennen leikkausta'],'Lääkkeet voi antaa samaa letkua pitkin ruoansulatuskanavaan.'],
+['per','Mitkä ovat emättimeen annettavia lääkemuotoja? Valitse kaikki oikeat.',['Puikko','Voide','Vaahto','Inhalaatiojauhe'],'Myös tabletti on emättimeen annettava lääkemuoto.',3],
+
+['pai','Mitä parenteraalisia antotapoja tunnet? Valitse kaikki oikeat.',['Keuhkoihin','Silmään','Iholle','Suun kautta nieltynä'],'Parenteraalinen = ruoansulatuskanavan ulkopuolelle.',3],
+['pai','Mikä on inhalaatiolääkkeen tavoite?',['Paljon lääkettä keuhkoputkiin, vähän vereen','Paljon lääkettä vereen, vähän keuhkoihin','Lääke jää suuhun','Lääke menee mahalaukkuun'],'Siksi oikea tekniikka ja tilanjatke ovat tärkeitä.'],
+['pai','Mitä yhdistelmävalmiste sisältää keuhkolääkkeissä?',['Hoitavaa ja avaavaa lääkettä','Kahta kipulääkettä','Antibioottia ja vitamiinia','Vain avaavaa lääkettä'],'Molemmat lääkeaineet ovat samassa inhalaattorissa.'],
+['pai','Milloin lyhytvaikutteista avaavaa lääkettä käytetään?',['Tarvittaessa oireisiin','Vain kerran viikossa','Vain nukkuessa','Ei koskaan oireiden aikana'],'Hoitavaa lääkettä käytetään säännöllisesti joka päivä.'],
+['pai','Mihin silmävoide laitetaan?',['Alaluomen sisäpuolelle','Kulmakarvoihin','Suoraan mustuaiseen','Yläluomen päälle'],'Pidä silmää kiinni useampi minuutti voiteen jälkeen.'],
+['pai','Miksi korvalehteä venytetään varovasti?',['Korvakäytävä suoristuu','Kipu loppuu','Lääke lämpenee','Korva puhdistuu'],'Silloin tipat pääsevät korvakäytävään.'],
+['pai','Miksi korvankolkkaa pumpataan 1–2 kertaa?',['Ilmataskut poistuvat','Korvavaha irtoaa','Kuulo paranee heti','Tippa kuivuu'],'Korvankolkkaa pumpataan tippojen antamisen jälkeen.'],
+['pai','Missä lääkelaastareissa on fentanyyliä? Valitse kaikki oikeat.',['Durogesic','Matrifen','Emla','Norspan'],'Emla on puudutelaastari ja Norspanissa on buprenorfiinia.',2],
+
+['inj','Mitä lääkkeitä annetaan usein ihon alle? Valitse kaikki oikeat.',['Insuliini','Minihepariini','Silmävoide','Lääkehiili'],'Ne pistetään ihonalaiskudokseen (s.c.).',2],
+['inj','Kuinka paljon lääkettä hartialihakseen saa pistää?',['Alle 2 ml','Noin 5 ml','Noin 10 ml','Noin 20 ml'],'Hartialihas on pieni, joten määrän pitää olla pieni.'],
+['inj','Mitkä ovat i.m.-injektion pistopaikkoja? Valitse kaikki oikeat.',['Ulompi reisilihas','Hartialihas','Vatsanpuoleinen pakaralihas','Vatsan iho'],'Vatsan ihon alle pistetään s.c.-injektio.',3],
+['inj','Miten i.v.-lääke voidaan antaa? Valitse kaikki oikeat.',['Jatkuvana infuusiona','Kertaruiskeena','Ihopoimuun','Laastarina'],'Lääke annetaan kanyylin kautta.',2],
+['inj','Millä tekniikalla nostetaan ihopoimu?',['Peukalolla ja etusormella','Koko kädellä puristaen','Pinseteillä','Neulalla'],'Nosta ihoa kevyesti ja pistä ihopoimuun.'],
+['inj','Mitä i.m. tarkoittaa?',['Lihakseen','Laskimoon','Ihon alle','Peräsuoleen'],'i.m. = intramuskulaarisesti. i.v. = laskimoon.'],
+['inj','Miten lääke ruiskutetaan lihakseen?',['Hitaasti','Mahdollisimman nopeasti','Puolet kerrallaan eri kohtiin','Neulaa liikuttaen'],'Odota sen jälkeen 5 sekuntia ja poista neula.'],
+
+['ohj','Millaista lääkehoidon ohjaus voi olla? Valitse kaikki oikeat.',['Yksilöohjausta','Ryhmäohjausta','Virtuaalista ohjausta','Salaista ohjausta'],'Myös perheohjaus on mahdollista.',3],
+['ohj','Miten asiakkaalle kerrotaan lääkehoidosta?',['Ymmärrettävästi','Vain latinaksi','Vain omaiselle','Vain, jos hän kysyy'],'Asiakasta hoidetaan yhteisymmärryksessä hänen kanssaan.'],
+['ohj','Mitä huomioit, kun jaat lääkkeitä? Valitse kaikki oikeat.',['Onko lääkkeitä liikaa','Onko sama vaikuttava aine kahdessa lääkkeessä','Onko lyhyt kuuri jatkunut vahingossa','Onko pakkaus kaunis'],'Kerro epäselvistä asioista hoitotiimille ja lääkärille.',3],
+['ohj','Lääkkeestä ei tule vastetta. Mitä se tarkoittaa?',['Lääke ei auta','Lääke aiheuttaa allergian','Lääke on loppunut','Asiakas ei vastaa kysymykseen'],'Ilmoita asiasta hoitotiimille ja lääkärille.'],
+['ohj','Mitä dokumentointi tarkoittaa?',['Kirjaamista','Ohjaamista','Jakamista','Desinfektiota'],'Oikea dokumentointi on yksi 10 tarkistettavasta asiasta.'],
+
+['ris','Mihin terveydenhuollon haittatapahtumat yleensä liittyvät?',['Lääkehoitoon','Ruokailuun','Siivoukseen','Vierailuaikoihin'],'Siksi lääkehoidossa pitää olla erityisen tarkka.'],
+['ris','Kuinka suuren osan vaaratilanteista voisi ehkäistä paremmilla toimintatavoilla?',['Puolet','Ei yhtään','Kymmenesosan','Kaikki'],'Siksi vaaratilanteista ilmoitetaan ja opitaan.'],
+['ris','Mikä on antikoagulantti?',['Varfariini','Morfiini','Metotreksaatti','Insuliini'],'Myös hepariini on antikoagulantti.'],
+['ris','Mihin metotreksaattia käytetään?',['Reuman hoitoon','Diabeteksen hoitoon','Unettomuuteen','Astmaan'],'Metotreksaatti on riskilääke.'],
+['ris','Mitä sinun pitää tehdä omassa yksikössäsi riskilääkkeiden kanssa?',['Tutustua huolellisesti yksikön riskilääkkeisiin','Välttää kaikkien lääkkeiden antamista','Säilyttää ne asiakkaan huoneessa','Antaa ne ilman tarkistusta'],'Ole erityisen tarkka, kun annat riskilääkkeitä.'],
+
+['pkv','Mitkä ovat PKV-lääkeaineita? Valitse kaikki oikeat.',['Kodeiini','Tramadoli','Buprenorfiini','Parasetamoli'],'Kurssin esimerkit: kodeiini, tramadoli ja buprenorfiini.',3],
+['pkv','Kumpi lääke on N-lääke: OxyContin vai Tramal?',['OxyContin','Tramal','Molemmat','Ei kumpikaan'],'OxyContinissa on oksikodonia. Tramalissa on tramadolia, joka on PKV-lääke.'],
+['pkv','Asiakkaan lääkkeessä on punainen kolmio. Mistä varoitat häntä?',['Lääke voi väsyttää ja heikentää tasapainoa','Lääke värjää ihoa','Lääke pitää ottaa saunassa','Lääke vaikuttaa vasta kuukauden kuluttua'],'Kaatumisen riski voi kasvaa.'],
+
+['vaa','Mitä lääkkeitä käytetään usein päihteenä? Valitse kaikki oikeat.',['Rauhoittavia lääkkeitä','Unilääkkeitä','Vahvoja kipulääkkeitä','Vatsansuojalääkkeitä'],'Myös keskushermostoon vaikuttavia yskänlääkkeitä käytetään päihteenä.',3],
+['vaa','Mitä alkoholin ja lääkkeiden yhteisvaikutus voi aiheuttaa? Valitse kaikki oikeat.',['Keskushermostolaman','Rytmihäiriöitä','Hypoglykemian','Paremman näön'],'Muita ongelmia: kaatuminen ja maksan, munuaisten ja ruoansulatuksen ongelmat.',3],
+['vaa','Mikä diureetti on?',['Nesteenpoistolääke','Piriste','Kipulääke','Unilääke'],'Diureetti on myös dopingaine.'],
+['vaa','Milloin toleranssi voi kehittyä?',['Kun vahvaa kipulääkettä käytetään pitkään','Heti ensimmäisestä annoksesta','Vain vitamiineista','Kun lääke unohtuu yhtenä päivänä'],'Elimistö tottuu lääkkeeseen vähitellen.'],
+
+['myr','Miksi myrkkyä niellyttä ei pakoteta oksentamaan?',['Hän voi tukehtua tai saada lisää haittaa','Hänelle tulee nälkä','Lääkehiili maistuu pahalta','Oksentaminen kestää liian kauan'],'Puhdista ja huuhtele suu.'],
+['myr','Lapsi painaa 10 kg. Kuinka paljon hiiliraetta ohje neuvoo antamaan?',['3 ruokalusikallista','1 ruokalusikallinen','6 ruokalusikallista','1 pullon'],'Ohje on 3 ruokalusikallista 10 kg kohti.'],
+['myr','Milloin soitat 112 myrkytystilanteessa?',['Kun oireet ovat hengenvaarallisia','Vain öisin','Kun haluat tilata lääkehiiltä','Aina vasta seuraavana päivänä'],'Muuten soita Myrkytystietokeskukseen 0800 147 111.'],
+['myr','Mitä teet ensin suulle, jos henkilö on niellyt myrkkyä?',['Puhdistan ja huuhtelen sen','Laitan siihen teippiä','Puudutan sen','En tee mitään'],'Tarvittaessa annetaan lääkehiiltä.'],
+
+['tul','Mitkä ovat tulehduskipulääkkeen haittoja? Valitse kaikki oikeat.',['Närästys','Vatsahaava','Turvotus','Hengityslama'],'Hengityslama on opioidien haittavaikutus.',3],
+['tul','Mihin tulehduskipulääkettä käytetään pääasiassa?',['Lyhytaikaiseen ja akuuttiin kipuun','Vuosien yhtäjaksoiseen hoitoon','Unettomuuteen','Verensokerin laskemiseen'],'Pitkässä käytössä haittojen riski kasvaa.'],
+['tul','Minkä kanssa mahaärsytyksen riski kasvaa tulehduskipulääkkeen käytössä?',['Kortisonin ja alkoholin','Veden','D-vitamiinin','Parasetamolin'],'Vatsansuojalääke auttaa pitkässä käytössä.'],
+['tul','Miksi tulehduskipulääke voi olla ongelma astmaatikolle?',['Keuhkoputket supistuvat 10–20 %','Keuhkoputket laajenevat liikaa','Se poistaa yskänrefleksin','Se kuivattaa suun'],'Parasetamoli sopii astmaatikolle paremmin.'],
+['tul','Kuinka monta kertaa päivässä lapsi saa parasetamolia enintään?',['3 kertaa','1 kerran','6 kertaa','Ilman rajaa'],'Kerta-annos on enintään 15 mg/kg ja vuorokausiannos 45 mg/kg.'],
+['tul','Mitkä ovat parasetamolin lääkemuotoja? Valitse kaikki oikeat.',['Tabletti','Mikstuura','Peräpuikko','Silmätippa'],'Myös rakeet ovat mahdollisia.',3],
+['tul','Miten tulehduskipulääke lievittää kipua?',['Se estää tulehduksen ja kivun välittäjäaineita','Se nukuttaa potilaan','Se lisää insuliinia','Se laajentaa keuhkoputkia'],'Se vähentää välittäjäaineiden tuotantoa.'],
+
+['opi','Miten resoriblettiä käytetään (buprenorfiini)?',['Se liukenee suussa 5–10 minuutissa','Se niellään heti','Se pureskellaan','Se liuotetaan lasilliseen vettä'],'Resoriblettiä ei saa purra eikä niellä kokonaisena.'],
+['opi','Mitkä ovat kodeiinin haittavaikutuksia? Valitse kaikki oikeat.',['Ummetus','Huimaus','Väsymys','Korkea verensokeri'],'Muita haittoja: pahoinvointi, sekavuus, hengityslama, toleranssi ja riippuvuus.',3],
+['opi','Mihin läpilyöntikipuun käytettävä fentanyyli voidaan antaa?',['Nenään sumutteena','Korvaan tippoina','Silmään voiteena','Emättimeen vaahtona'],'Esim. PecFent® ja Instanyl®.'],
+['opi','Milloin fentanyyli on hyvä vaihtoehto voimakkaaseen kipuun?',['Munuaisten tai maksan vajaatoiminnassa','Lievässä flunssassa','Kun potilas käy paljon saunassa','Kun kipu on hyvin lievää'],'Fentanyylillä on vähemmän haittoja kuin muilla vahvoilla opioideilla.'],
+['opi','Mikä kipupumppu on?',['Jatkuva lääkeinfuusio ihon alle','Laite, joka mittaa verenpainetta','Inhalaattori','Lääkelaastari'],'Morfiinia tai oksikodonia voidaan antaa kestoinfuusiona s.c.'],
+['opi','Mikä Ardinex® on?',['Ibuprofeeni + kodeiini','Parasetamoli + kodeiini','Pelkkä ibuprofeeni','Morfiini'],'Parasetamoli + kodeiini on Panacod®.'],
+['opi','Fentanyylilaastari irtosi liian aikaisin ja laitoit uuden. Mitä seuraat erityisesti?',['Uuden laastarin haittavaikutuksia','Asiakkaan pituutta','Vain laastarin väriä','En seuraa mitään'],'Vanhan laastarin lääke voi vielä vaikuttaa, joten lääkettä voi olla liikaa.'],
+
+['muu','Mitkä lääkkeet kuuluvat portaalle 3 (voimakas kipu)? Valitse kaikki oikeat.',['Morfiini','Hydromorfoni','Metadoni','Kodeiini'],'Myös oksikodoni ja fentanyyli ovat portaalla 3. Kodeiini on portaalla 2.',3],
+['muu','Mitkä masennuslääkkeet nostavat kipukynnystä? Valitse kaikki oikeat.',['Duloksetiini','Venlafaksiini','Amitriptyliini','Gabapentiini'],'Gabapentiini on epilepsialääke.',3],
+['muu','Mitä haittoja masennuslääkkeestä voi tulla heti alussa?',['Kuiva suu ja väsymys','Vatsahaava','Verihyytymä','Hengityslama'],'Vaikutus kipuun alkaa vasta viikkojen kuluttua.'],
+['muu','Mitä epilepsialääke tekee hermokivussa?',['Vähentää kipuviestejä aivoihin','Alentaa kuumetta','Puuduttaa ihon','Vähentää turvotusta nivelessä'],'Se rauhoittaa hermoja, jotka viestivät kivusta.'],
+['muu','Mikä vaikuttava aine on Voltaren-geelissä?',['Diklofenaakki','Lidokaiini','Ibuprofeeni','Pregabaliini'],'Voltaren on paikallinen tulehduskipulääke.'],
+['muu','Missä muodossa Xylocain® on?',['Suihke ja geeli','Tabletti','Depotlaastari','Peräpuikko'],'Emla® on voide ja Lidocain® injektio. Niissä kaikissa on lidokaiinia.']
+];
+
+/* Potilastapaukset: sama muoto kuin MC */
+const CASES=[
+['kun','Pudotat tabletin lattialle, kun jaat lääkkeitä. Mitä teet?',['Hävitän sen ja otan uuden atuloilla','Nostan sen sormilla takaisin','Pyyhin sen hihaan ja annan sen','Huuhtelen sen vedellä ja annan sen'],'Lattialla ollut lääke on kontaminoitunut.'],
+['kun','Sinulla on kuumetta, ja työvuorossasi pitää jakaa lääkkeitä. Mitä teet?',['En jaa lääkkeitä sairaana, vaan ilmoitan esihenkilölle','Jaan lääkkeet nopeasti','Jaan lääkkeet ilman käsineitä','Pyydän asiakasta jakamaan ne'],'Lääkkeitä käsitellään vain terveenä.'],
+['jak','Olet jakanut Matin dosetin yksin. Mitä pitää tehdä ennen kuin Matti saa sen?',['Toinen hoitaja tarkistaa dosetin','Dosetti annetaan heti','Matti tarkistaa sen itse','Dosetti ravistetaan'],'Tämä on kaksoistarkistus.'],
+['jak','Annat Liisalle annospussia, mutta pussissa on toisen asiakkaan nimi. Mitä teet?',['En anna lääkettä, vaan selvitän asian','Annan sen, koska lääkkeet näyttävät samoilta','Korjaan nimen kynällä','Annan vain puolet'],'Tarkista nimi, aika ja lääkkeet aina ennen antamista. Kyseessä on läheltä piti -tilanne.'],
+['suu','Aino ei pysty nielemään isoa depottablettia ja pyytää sinua murskaamaan sen. Mitä teet?',['En murskaa, vaan kysyn lääkäriltä toista lääkemuotoa','Murskaan sen jogurttiin','Murskaan sen, mutta annan paljon vettä','Annan kaksi pienempää palaa'],'Murskattu depottabletti voi aiheuttaa yliannostuksen.'],
+['suu','Asiakkaalla on rintakipua, ja lääkäri on määrännyt Nitro-resoribletin. Mihin se laitetaan?',['Kielen alle','Vesilasiin','Peräsuoleen','Iholle'],'Sublinguaalinen lääke imeytyy nopeasti. Sitä ei saa niellä.'],
+['per','Potilas oksentaa eikä pysty ottamaan kuumelääkettä suun kautta. Mikä lääkemuoto voi sopia?',['Peräpuikko','Depottabletti','Purutabletti','Kapseli'],'Kysy lääkäriltä määräys. Hoitaja ei vaihda antotapaa itse.'],
+['pai','Pekka on ottanut hoitavan astmalääkkeen inhalaattorista. Mitä ohjaat häntä tekemään?',['Huuhtelemaan suun','Menemään suoraan nukkumaan','Niistämään nenän','Lopettamaan lääkkeen, kun olo on hyvä'],'Suuhun ei saa jäädä lääkettä. Hoitavaa lääkettä käytetään joka päivä.'],
+['pai','Löydät silmätippapullon, joka on avattu 2 kuukautta sitten. Mitä teet?',['En käytä sitä, vaan otan uuden pullon','Käytän sen loppuun','Ravistan ja käytän','Käytän sitä vain toiseen silmään'],'Avattu pullo säilyy yleensä kuukauden.'],
+['inj','Pistät i.m.-injektiota. Aspiroit, ja ruiskussa ei näy verta. Mitä teet?',['Ruiskutan lääkkeen hitaasti','Keskeytän ja aloitan alusta','Aspiroin vielä 5 kertaa','Vaihdan kulman 45 asteeseen'],'Jos verta ei tule, lääkkeen voi antaa.'],
+['inj','Olet lähihoitaja osastolla. Sinua pyydetään antamaan kipulääke laskimoon. Mitä teet?',['En anna, vaan pyydän sairaanhoitajaa','Annan sen, koska on kiire','Annan sen lihakseen','Annan puolet annoksesta'],'Lähihoitaja ei anna i.v.-lääkettä osastolla.'],
+['inj','Asiakas pistää insuliinikynällä ja vetää neulan heti pois. Mitä ohjaat?',['Odota 10 sekuntia ennen neulan poistamista','Pistä 45 asteen kulmassa','Aspiroi ensin','Hiero pistoskohtaa kovasti'],'Muuten osa insuliinista voi jäädä antamatta.'],
+['ohj','Huomaat, että asiakkaalla on Panadolia ja Panacodia samaan aikaan. Mikä on ongelma?',['Molemmissa on parasetamolia','Molemmissa on ibuprofeenia','Ne ovat samanvärisiä','Ongelmaa ei ole'],'Parasetamolia voi tulla liikaa → maksavaurion riski. Ilmoita hoitotiimille ja lääkärille.'],
+['ohj','Asiakkaalle määrättiin kipulääke 3 viikoksi, mutta hän on käyttänyt sitä 3 kuukautta. Mitä teet?',['Ilmoitan asiasta hoitotiimille ja lääkärille','Jatkan jakamista kuten ennen','Lopetan lääkkeen itse','Kaksinkertaistan annoksen'],'Lääke on voinut jäädä vahingossa käyttöön.'],
+['ohj','Asiakas käy yöllä monta kertaa vessassa. Huomaat, että diureetti on iltalääkkeissä. Mitä ajattelet?',['Antoaika pitää tarkistaa: diureetti annetaan aamulla','Annosta pitää nostaa','Asiakas ei saa juoda mitään','Asia on normaali'],'Ilmoita asiasta hoitotiimille ja lääkärille.'],
+['ris','Annoit melkein lääkkeen väärälle asiakkaalle, mutta huomasit virheen ajoissa. Mitä teet?',['Teen HaiPro-ilmoituksen','En kerro kenellekään','Kerron vain ystävälle','Odotan, tapahtuuko se uudelleen'],'Tämä on läheltä piti -tilanne. Ilmoitus auttaa kehittämään toimintatapoja.'],
+['ris','Asiakas on saanut liikaa insuliinia. Mitä vaaraa epäilet ensin?',['Hypoglykemiaa','Verihyytymää','Vatsahaavaa','Astmakohtausta'],'Liika insuliini laskee verensokerin vaarallisen matalaksi.'],
+['pkv','Iäkäs asiakas sai uuden lääkkeen, jossa on punainen kolmio. Mitä seuraat erityisesti?',['Väsymystä ja kaatumisen riskiä','Hiusten kasvua','Kuulon paranemista','Ihon väriä'],'Lääke voi hidastaa reaktioita ja heikentää tasapainoa.'],
+['vaa','Asiakas käyttää Marevania ja kertoo juovansa paljon alkoholia. Mikä riski kasvaa?',['Verenvuoto','Korkea kuume','Ummetus','Astma'],'Alkoholi vahvistaa varfariinin vaikutusta.'],
+['vaa','Asiakas sanoo: "Sama annos ei enää auta, tarvitsen enemmän." Mistä voi olla kyse?',['Toleranssista','Kattovaikutuksesta','Kontaminaatiosta','Allergiasta'],'Elimistö on tottunut lääkkeeseen. Kerro lääkärille.'],
+['myr','Lapsi on syönyt tuntemattomia tabletteja. Hän on hereillä ja voi hyvin. Mitä teet?',['Soitan Myrkytystietokeskukseen','Pakotan hänet oksentamaan','Odotan huomiseen','Annan hänelle särkylääkettä'],'Numero on 0800 147 111. Selvitä, mitä, paljonko ja milloin hän otti.'],
+['tul','Vanhuksella on sydämen vajaatoiminta ja kipua. Kumpi sopii yleensä paremmin?',['Parasetamoli','Ibuprofeeni','Etorikoksibi','Kaikki yhtä hyvin'],'Tulehduskipulääke kerää nestettä elimistöön. Parasetamoli on iäkkäille ensimmäinen valinta.'],
+['tul','Asiakas käyttää Marevania ja haluaa ottaa Buranaa selkäkipuun. Mitä kerrot?',['Yhdistelmä lisää verenvuotoriskiä, kysytään lääkäriltä','Yhdistelmä on turvallinen','Buranaa voi ottaa kaksi kertaa enemmän','Marevan pitää lopettaa itse'],'Ibuprofeeni ja varfariini yhdessä lisäävät vuotoriskiä.'],
+['opi','Asiakkaalla on fentanyylilaastari, ja hän haluaa mennä saunaan. Mitä teet?',['Kerron, ettei hän saa mennä, koska se on hengenvaarallista','Annan luvan, jos sauna kestää 10 minuuttia','Peitän laastarin muovilla','Leikkaan laastarin pienemmäksi'],'Lämpö lisää imeytymistä, ja potilas voi kuolla.'],
+['opi','Potilas sai morfiinia. Hän hengittää hyvin hitaasti ja häntä on vaikea herättää. Mitä epäilet?',['Opioidin aiheuttamaa hengityslamaa','Tavallista unta','Vieroitusoireita','Vatsahaavaa'],'Tilanne on hengenvaarallinen. Hälytä apua heti.'],
+['opi','Syöpäpotilas käyttää OxyContinia, mutta kipu pahenee hetkeksi. Mitä lääkettä käytetään?',['Lyhytvaikutteista lisälääkettä, esim. OxyNormia','Toista fentanyylilaastaria ilman lupaa','Unilääkettä','Masennuslääkettä, joka auttaa heti'],'Kyseessä on läpilyöntikipu. Lääke annetaan lääkärin määräyksen mukaan.'],
+['muu','Asiakas aloitti amitriptyliinin hermokipuun 3 päivää sitten ja sanoo: "Se ei auta." Mitä kerrot?',['Vaikutus alkaa vasta viikkojen kuluttua','Lääke pitää lopettaa heti','Annos pitää heti kolminkertaistaa','Lääke on tarkoitettu vain masennukseen'],'Haittavaikutuksia voi tulla heti, mutta teho tulee myöhemmin.'],
+['muu','Asiakas kysyy: "Miksi saan epilepsialääkettä? Minulla ei ole epilepsiaa." Mitä vastaat?',['Lääke rauhoittaa hermoja ja lievittää hermokipua','Lääke on annettu vahingossa','Lääke ehkäisee flunssaa','En kerro asiaa sinulle'],'Esim. gabapentiiniä ja pregabaliinia käytetään krooniseen hermokipuun.']
 ];
 
 /* Väitteet: [aihe, väite, 1=oikein 0=väärin, selitys] */
@@ -308,7 +434,49 @@ const TF=[
 ['muu','Epilepsialääkkeillä voi hoitaa kroonista hermokipua.',1,'Esim. gabapentiini ja pregabaliini.'],
 ['muu','Kortisoni voidaan pistää niveleen.',1,'Kortisonipistos = niveleen injektoitava glukokortikoidi.'],
 ['muu','Morfiini kuuluu kivun lääkehoidon portaalle 1.',0,'Morfiini on portaalla 3 eli voimakkaassa kivussa.'],
-['muu','Masennuslääke voi parantaa kipupotilaan yöunta.',1,'Se on hyödyllinen sivuvaikutus.']
+['muu','Masennuslääke voi parantaa kipupotilaan yöunta.',1,'Se on hyödyllinen sivuvaikutus.'],
+['kun','Lääkkeet jaetaan rauhallisessa ja valaistussa tilassa.',1,'Rauhallinen paikka vähentää virheitä.'],
+['kun','Hoitajalla pitää olla tarvittavat rokotukset.',1,'Lisäksi lääkkeitä käsitellään vain terveenä.'],
+['kun','Läpäisykalvoa ei tarvitse desinfioida, jos pullo on uusi.',0,'Läpäisykalvo desinfioidaan aina ennen lävistämistä.'],
+['jak','Lääkelasiin annostellaan monen asiakkaan lääkkeet.',0,'Yhdessä lasissa on yksi annos yhdelle asiakkaalle.'],
+['jak','Lääketarjottimella on jokaiselle asiakkaalle lääkekortti.',1,'Kortti auttaa antamaan lääkkeen oikealle asiakkaalle.'],
+['jak','Annospussin tietoja ei tarvitse tarkistaa, koska kone jakoi lääkkeet.',0,'Tiedot pitää aina tarkistaa ennen lääkkeen antamista.'],
+['suu','Enterotabletti liukenee mahalaukussa.',0,'Se liukenee vasta ohut- tai paksusuolessa.'],
+['suu','Poretabletti liuotetaan veteen.',1,'Vaikutus alkaa nopeasti.'],
+['suu','Kaikki jauheet voi sekoittaa ruokaan.',0,'Vain jotkut jauheet voi sekoittaa ruokaan.'],
+['suu','Retard tarkoittaa hidastettua.',1,'Depot, retard, prolongatum ja SR kertovat hitaasta vapautumisesta.'],
+['per','Peräpuikkoa laitettaessa käytetään suojakäsineitä.',1,'Pese ja desinfioi kädet ensin.'],
+['per','Rektioli on nestemäinen lääke peräsuoleen.',1,'Rektioli on pieni peräruiske, 1–20 ml.'],
+['per','Peräsuoleen annettu lääke vaikuttaa aina vain paikallisesti.',0,'Se voi vaikuttaa paikallisesti tai systeemisesti.'],
+['pai','Nenätipat annetaan makuuasennossa.',1,'Sumute annetaan istuen.'],
+['pai','Silmään mahtuu kerralla kaksi tippaa.',0,'Silmään mahtuu vain yksi tippa. Pidä tippojen välissä tauko.'],
+['pai','Lääkelaastarin voi laittaa karvaiselle iholle.',0,'Ihon pitää olla puhdas, kuiva ja karvaton.'],
+['pai','Emla-laastari puuduttaa paikallisesti.',1,'Fentanyylilaastari vaikuttaa systeemisesti.'],
+['inj','Ihonalaiskudoksessa on enemmän verisuonia kuin lihaksessa.',0,'Siinä on vähemmän verisuonia, joten lääke imeytyy hitaammin.'],
+['inj','Lihakseen pistetään 45 asteen kulmassa.',0,'Lihakseen pistetään 90 asteen kulmassa.'],
+['inj','Lähihoitaja saa poistaa kanyylin.',1,'Hän voi myös vaihtaa lääkkeettömän infuusiopussin.'],
+['ohj','Asiakkaan itse ostamat lääkkeet kirjataan lääkityslistalle.',1,'Kerro niistä myös lääkärille.'],
+['ohj','Lähihoitaja voi muuttaa lääkkeen annosta itse.',0,'Lääkäri määrää lääkityksen ja sen muutokset.'],
+['ohj','Hoitajan pitää seurata lääkkeen vaikutusta antamisen jälkeen.',1,'Vaikutusten seuranta ja arviointi on yksi 10 tarkistettavasta asiasta.'],
+['ris','Metotreksaatin annosvirhe on vaaraton.',0,'Virhe voi johtaa kuolemaan.'],
+['ris','Insuliini on riskilääke.',1,'Virhe voi aiheuttaa vaarallisen hypoglykemian.'],
+['pkv','Oksikodoni on N-lääke.',1,'Tavallisimmat N-lääkkeet ovat morfiini ja oksikodoni.'],
+['pkv','PKV-lääkkeillä voidaan hoitaa unettomuutta.',1,'Niillä hoidetaan myös kipua ja ahdistusta.'],
+['vaa','Doping on sallittu urheilukilpailuissa, jos lääkkeen saa apteekista.',0,'Doping on kielletty urheilukilpailuissa.'],
+['vaa','Alkoholi ja lääkkeet yhdessä voivat aiheuttaa hypoglykemian.',1,'Myös rytmihäiriöt ja keskushermostolama ovat mahdollisia.'],
+['myr','Lääkehiili estää myrkyllisen aineen imeytymistä.',1,'Sitä käytetään myrkytysten ensihoitoon.'],
+['myr','Myrkytyksessä on tärkeää tietää, milloin aine on otettu.',1,'Selvitä myös mikä aine, kuinka paljon ja miten.'],
+['tul','Ibuprofeeni vähentää tulehdusta.',1,'Parasetamoli ei vähennä tulehdusta.'],
+['tul','Monen eri parasetamolivalmisteen käyttö voi aiheuttaa yliannostuksen.',1,'Tarkista aina vaikuttava aine.'],
+['tul','Aikuinen saa ottaa parasetamolia 2 g kerralla.',0,'Kerta-annos on 0,5–1 g.'],
+['tul','Tulehduskipulääke voi heikentää verenpainelääkkeen tehoa.',1,'Näin voi käydä esim. ACE-estäjien kanssa.'],
+['opi','Käytetyn fentanyylilaastarin voi heittää sekajätteeseen.',0,'Se hävitetään lääkejätteeseen, koska siinä on vielä lääkettä.'],
+['opi','Opioidi voi aiheuttaa hengityslaman.',1,'Se on opioidin vaarallisin akuutti haitta.'],
+['opi','Norspan-laastarissa on buprenorfiinia.',1,'Durogesicissa on fentanyyliä.'],
+['opi','Opioidin voi lopettaa pitkän käytön jälkeen heti.',0,'Lopetus tehdään vähitellen, ettei tule vieroitusoireita.'],
+['muu','Hoitamaton kipu voi lisätä masennusta ja unettomuutta.',1,'Myös komplikaatiot lisääntyvät.'],
+['muu','Paikallisilla kipulääkkeillä on paljon sivuvaikutuksia.',0,'Niillä on vähän sivuvaikutuksia ja ne ovat helppokäyttöisiä.'],
+['muu','Buprenorfiini kuuluu kivun portaalle 2.',1,'Portaalla 2 ovat heikot ja keskivahvat opioidit.']
 ];
 
 /* Muistikortit ja aiheen tiivistelmä: [aihe, termi, selitys] */
@@ -444,7 +612,7 @@ const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=R(0,i);[a[i],a[j]]=
 const hash=s=>{let h=5381;for(const c of s)h=(h*33^c.charCodeAt(0))>>>0;return h.toString(36)};
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
-const BANK=[...MC.map(([t,q,o,e,n=1])=>({k:'mc',id:t+hash(q),t,q,o:o.map((x,i)=>[x,i<n?1:0]),n,e})),
+const BANK=[...[...MC,...CASES].map(([t,q,o,e,n=1],i)=>({k:'mc',cs:i>=MC.length,id:t+hash(q),t,q,o:o.map((x,i)=>[x,i<n?1:0]),n,e})),
  ...TF.map(([t,q,a,e])=>({k:'tf',id:t+hash(q),t,q,o:[['Oikein',a],['Väärin',1-a]],n:1,e}))];
 const EXAM_N=30,EXAM_MIN=30;
 let st=load('lht-st',{}),F=load('lht-f','AB'),S=null,tick=0,ask=false;
@@ -453,8 +621,8 @@ const wrongs=()=>BANK.filter(b=>st[b.id]===0);
 const pct=t=>{const b=BANK.filter(x=>x.t===t);return b.filter(x=>st[x.id]===1).length/b.length};
 const keep=()=>{save('lht-s',S)};
 const cup=c=>`<svg viewBox="0 0 44 48" aria-hidden="true"><path d="M5 6h34l-5 38a3 3 0 0 1-3 2H13a3 3 0 0 1-3-2z" fill="${c}"/><path d="M30 6h9l-5 38a3 3 0 0 1-3 2h-5z" fill="#00000026"/><rect x="2" y="2" width="40" height="7" rx="3.5" fill="${c}" stroke="#00000033"/><path d="M12 22h7M13 29h5M14 36h4" stroke="#0007" stroke-width="2" stroke-linecap="round"/></svg>`;
-const MODES=[['seka','Sekaharjoitus','10 kysymystä kaikista aiheista','#ffd43b'],['mc','Monivalinta','Valitse oikea vaihtoehto','#5b8cff'],['tf','Oikein vai väärin','Nopeat väitteet','#3ecf83'],['kortit','Muistikortit','Opettele termit','#cdd3f7'],
-['parit','Yhdistä parit','Lyhenteet, kauppanimet, sanat','#ff6b70'],['jarj','Laita järjestykseen','Injektiot, tipat, peräpuikko','#ffd43b'],['laskut','Lääkelaskut','Aina uudet luvut','#5b8cff'],['koe','Harjoitustentti',`${EXAM_N} kysymystä, ${EXAM_MIN} minuuttia`,'#3ecf83']];
+const MODES=[['seka','Sekaharjoitus','10 kysymystä kaikista aiheista','#ffd43b'],['mc','Monivalinta','Valitse oikea vaihtoehto','#5b8cff'],['tapaus','Potilastapaukset','Mitä teet tilanteessa?','#ff6b70'],['tf','Oikein vai väärin','Nopeat väitteet','#3ecf83'],['kortit','Muistikortit','Opettele termit','#cdd3f7'],
+['parit','Yhdistä parit','Lyhenteet, kauppanimet, sanat','#ffd43b'],['jarj','Laita järjestykseen','Injektiot, tipat, peräpuikko','#ff6b70'],['laskut','Lääkelaskut','Aina uudet luvut','#5b8cff'],['koe','Harjoitustentti',`${EXAM_N} kysymystä, ${EXAM_MIN} minuuttia`,'#3ecf83']];
 
 function home(){
  clearInterval(tick);S=null;
@@ -481,9 +649,10 @@ const mk=b=>({...b,o:b.k==='mc'?mix(b.o):b.o});
 function start(mode,t){
  const P=BANK.filter(b=>t?b.t===t:inF(b.t));let items,title=(MODES.find(m=>m[0]===mode)||[])[1];
  if(mode==='seka')items=mix(prio(P).slice(0,10)).map(mk);
- if(mode==='mc')items=prio(P.filter(b=>b.k==='mc')).slice(0,10).map(mk);
+ if(mode==='mc')items=prio(P.filter(b=>b.k==='mc'&&!b.cs)).slice(0,10).map(mk);
  if(mode==='tf')items=prio(P.filter(b=>b.k==='tf')).slice(0,10).map(mk);
- if(mode==='aihe'){items=mix(P).map(mk);title=TOPICS[t][1]}
+ if(mode==='tapaus')items=prio(P.filter(b=>b.cs)).slice(0,10).map(mk);
+ if(mode==='aihe'){items=mix(prio(P).slice(0,15)).map(mk);title=TOPICS[t][1]}
  if(mode==='virheet'){items=mix(wrongs()).slice(0,20).map(mk);title='Virheiden kertaus'}
  if(mode==='kortit')items=mix(CARDS.filter(c=>t?c[0]===t:inF(c[0]))).slice(0,t?99:15).map(c=>({k:'card',t:c[0],q:c[1],e:c[2]}));
  if(mode==='parit')items=mix(PAIRS.filter(p=>F.includes(p[0]))).map(p=>{const s=mix(p[2]).slice(0,5);return{k:'match',th:'Yhdistä parit',q:p[1],l:s,rr:mix(s.map(x=>x[1])),d:[],bad:0}});
